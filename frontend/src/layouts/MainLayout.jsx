@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { clearNotification, setCompany } from '../store';
 import { authService } from '../services/authService';
 import { settingsService } from '../services/settingsService';
 import { Box, Snackbar, Alert, Drawer, Slide } from '@mui/material';
 import Sidebar from '../components/Layout/Sidebar';
 import Header from '../components/Layout/Header';
+import BreadcrumbsNav from '../components/Common/BreadcrumbsNav';
 
 function SlideTransitionDown(props) {
   return <Slide {...props} direction="down" />;
@@ -14,9 +15,29 @@ function SlideTransitionDown(props) {
 
 export default function MainLayout() {
   const dispatch = useDispatch();
+  const location = useLocation();
   const notification = useSelector((state) => state.ui?.notification ?? state.finance?.notification);
   const user = useSelector((state) => state.auth?.user ?? state.finance?.user);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('quantro_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('quantro_sidebar_collapsed', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const handleDrawerToggle = () => {
     setMobileOpen((prev) => !prev);
@@ -32,26 +53,27 @@ export default function MainLayout() {
   }, [user]);
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        height: '100%',
-        maxHeight: '100%',
-        backgroundColor: '#0c0d14',
-        overflow: 'hidden'
-      }}
-    >
       <Box
         sx={{
-          display: { xs: 'none', md: 'block' },
-          flexShrink: 0,
-          width: 260,
+          display: 'flex',
           height: '100%',
+          maxHeight: '100%',
+          backgroundColor: '#0F172A',
           overflow: 'hidden'
         }}
       >
-        <Sidebar />
-      </Box>
+        <Box
+          sx={{
+            display: { xs: 'none', md: 'block' },
+            flexShrink: 0,
+            width: sidebarCollapsed ? 72 : 260,
+            height: '100%',
+            overflow: 'hidden',
+            transition: 'width 180ms ease'
+          }}
+        >
+          <Sidebar collapsed={sidebarCollapsed} />
+        </Box>
 
       <Drawer
         variant="temporary"
@@ -86,27 +108,34 @@ export default function MainLayout() {
         }}
       >
         <Box sx={{ flexShrink: 0 }}>
-          <Header onDrawerToggle={handleDrawerToggle} />
+          <Header
+            onDrawerToggle={handleDrawerToggle}
+            sidebarCollapsed={sidebarCollapsed}
+            onToggleCollapse={handleToggleCollapse}
+          />
         </Box>
 
-        <Box
-          component="main"
-          sx={{
-            flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 0,
-            mb: { xs: 1, md: 1.5 },
-            backgroundColor: '#ffffff',
-            borderRadius: { xs: '8px', sm: '12px' },
-            p: { xs: 1.5, sm: 2, md: 2.2 },
-            boxShadow: 'none',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            overflow: 'hidden'
-          }}
-        >
-          <Outlet />
-        </Box>
+          <Box
+            component="main"
+            sx={{
+              flexGrow: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: 0,
+              mb: { xs: 1, md: 1.5 },
+              backgroundColor: '#F8FAFC',
+              borderRadius: { xs: '8px', sm: '12px' },
+              p: { xs: 1.5, sm: 2, md: 2.5 },
+              boxShadow: 'none',
+              border: '1px solid #E2E8F0',
+              overflow: 'hidden'
+            }}
+          >
+            {location.pathname !== '/dashboard' && location.pathname !== '/' && <BreadcrumbsNav />}
+            <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              <Outlet />
+            </Box>
+          </Box>
       </Box>
 
       <Snackbar

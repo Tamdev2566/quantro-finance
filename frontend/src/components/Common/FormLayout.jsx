@@ -47,17 +47,16 @@ export default function FormLayout({
       }}
     >
       {/* 1. HEADER: Screen Name + Back Navigation */}
-      <Box
-        sx={{
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 1.5,
-          gap: 1.5,
-          flexWrap: 'wrap'
-        }}
-      >
+      <Box sx={{ flexShrink: 0, mb: 1.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+            flexWrap: 'wrap'
+          }}
+        >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: 'auto' }}>
           {onBack && (
             <Button
@@ -93,6 +92,7 @@ export default function FormLayout({
           </Typography>
         </Box>
         {headerRight && <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>{headerRight}</Box>}
+        </Box>
       </Box>
 
       {/* 2. CONTAINER: White Box holding form fields with internal scroll & hidden scrollbar */}
@@ -169,16 +169,16 @@ export default function FormLayout({
                 variant="contained"
                 disabled={loading || saveDisabled}
                 sx={{
-                  bgcolor: '#e5a93c',
-                  color: '#0f172a',
-                  fontWeight: 700,
-                  borderRadius: '6px',
+                  bgcolor: '#2563EB',
+                  color: '#FFFFFF',
+                  fontWeight: 600,
+                  borderRadius: '8px',
                   px: { xs: 2.5, sm: 3.5 },
                   py: 0.8,
                   textTransform: 'none',
                   fontSize: '0.875rem',
                   boxShadow: 'none',
-                  '&:hover': { bgcolor: '#d4982e', boxShadow: 'none' }
+                  '&:hover': { bgcolor: '#1D4ED8', boxShadow: 'none' }
                 }}
               >
                 {loading ? savingLabel : saveLabel}

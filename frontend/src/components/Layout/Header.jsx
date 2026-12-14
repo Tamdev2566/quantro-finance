@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { triggerRefresh, showNotification, logout } from '../../store';
 import { authService } from '../../services/authService';
+import httpClient from '../../api/client';
+import GlobalSearchDialog from '../Common/GlobalSearchDialog';
+import ShortcutsDialog from '../Common/ShortcutsDialog';
 import {
   Box,
   Typography,
@@ -43,15 +46,71 @@ import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
 import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import AddIcon from '@mui/icons-material/Add';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import MenuOpenIcon from '@mui/icons-material/MenuOpen';
+import KeyboardIcon from '@mui/icons-material/Keyboard';
 
-export default function Header({ onDrawerToggle }) {
+export default function Header({ onDrawerToggle, sidebarCollapsed = false, onToggleCollapse }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth?.user ?? state.finance?.user);
+  const company = useSelector((state) => state.finance?.company);
 
-  // Profile menu anchor state
   const [anchorEl, setAnchorEl] = useState(null);
   const isMenuOpen = Boolean(anchorEl);
+  const [quickCreateAnchor, setQuickCreateAnchor] = useState(null);
+  const [notifAnchor, setNotifAnchor] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [auditAlerts, setAuditAlerts] = useState([]);
+
+  useEffect(() => {
+    const handleGlobalKeys = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const key = e.key.toLowerCase();
+        const routeMap = {
+          i: '/invoices',
+          b: '/vendor-bills',
+          r: '/payments',
+          p: '/vendor-payments',
+          e: '/expenses',
+          j: '/journals'
+        };
+        if (routeMap[key]) {
+          e.preventDefault();
+          navigate(routeMap[key]);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeys);
+    return () => window.removeEventListener('keydown', handleGlobalKeys);
+  }, [navigate]);
+
+  useEffect(() => {
+    httpClient.get('/reconciliation/audit')
+      .then((res) => {
+        const summary = res?.data?.summary;
+        if (!summary) return;
+        const alerts = [];
+        if (!summary.trialBalanceBalanced) {
+          alerts.push({ title: 'Trial Balance Unbalanced', detail: 'Period or closing debits and credits do not match.', path: '/trial-balance', severity: 'error' });
+        }
+        if (!summary.balanceSheetBalanced) {
+          alerts.push({ title: 'Balance Sheet Mismatch', detail: `Difference of ₹${Math.abs(summary.balanceSheetDifference || 0).toLocaleString('en-IN')}`, path: '/balance-sheet', severity: 'error' });
+        }
+        if (Math.abs(summary.bankMismatch || 0) >= 0.01) {
+          alerts.push({ title: 'Bank Ledger Mismatch', detail: `Bank module differs from ledger by ₹${Math.abs(summary.bankMismatch).toLocaleString('en-IN')}`, path: '/bank-accounts', severity: 'warning' });
+        }
+        setAuditAlerts(alerts);
+      })
+      .catch(() => {});
+  }, []);
 
   // Modal dialog states
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -169,19 +228,39 @@ export default function Header({ onDrawerToggle }) {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
           <IconButton
             onClick={onDrawerToggle}
+            aria-label="Open navigation menu"
             size="small"
             sx={{
               display: { xs: 'inline-flex', md: 'none' },
               color: '#ffffff',
-              backgroundColor: '#161722',
-              border: '1px solid #232537',
-              borderRadius: '4px',
+              backgroundColor: '#1E293B',
+              border: '1px solid #334155',
+              borderRadius: '8px',
               p: 0.8,
-              '&:hover': { backgroundColor: '#1e202f', color: '#e5a93c' }
+              '&:hover': { backgroundColor: '#334155', color: '#F59E0B' }
             }}
           >
             <MenuIcon sx={{ fontSize: 20 }} />
           </IconButton>
+
+          {onToggleCollapse && (
+            <IconButton
+              onClick={onToggleCollapse}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              size="small"
+              sx={{
+                display: { xs: 'none', md: 'inline-flex' },
+                color: '#CBD5E1',
+                backgroundColor: '#1E293B',
+                border: '1px solid #334155',
+                borderRadius: '8px',
+                p: 0.8,
+                '&:hover': { backgroundColor: '#334155', color: '#F59E0B' }
+              }}
+            >
+              {sidebarCollapsed ? <MenuIcon sx={{ fontSize: 19 }} /> : <MenuOpenIcon sx={{ fontSize: 19 }} />}
+            </IconButton>
+          )}
 
           <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1 }}>
             <Box
@@ -246,103 +325,148 @@ export default function Header({ onDrawerToggle }) {
         </Box>
       </Box>
 
-      {/* Global Search Bar */}
+      {/* Global Search Bar (Command Palette Trigger) */}
       <Box
+        onClick={() => setSearchOpen(true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSearchOpen(true); }}
         sx={{
           display: 'flex',
           alignItems: 'center',
-          backgroundColor: '#161722',
-          borderRadius: '4px',
-          border: '1px solid #232537',
-          px: 2,
-          py: 0.8,
-          width: { xs: '100%', sm: 300, md: 400 },
-          order: { xs: 2, sm: 1 }
+          justifyContent: 'space-between',
+          backgroundColor: '#1E293B',
+          borderRadius: '8px',
+          border: '1px solid #334155',
+          px: 1.75,
+          py: 0.7,
+          width: { xs: '100%', sm: 290, md: 370 },
+          order: { xs: 2, sm: 1 },
+          cursor: 'pointer',
+          transition: 'border-color 150ms ease',
+          '&:hover': { borderColor: '#F59E0B' }
         }}
       >
-        <SearchIcon sx={{ color: '#64748b', fontSize: 18, mr: 1 }} />
-        <input
-          placeholder="Search products, orders, customers..."
-          style={{
-            border: 'none',
-            outline: 'none',
-            width: '100%',
-            fontSize: '0.84rem',
-            color: '#f8fafc',
-            backgroundColor: 'transparent'
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <SearchIcon sx={{ color: '#94A3B8', fontSize: 18 }} />
+          <Typography variant="body2" sx={{ color: '#94A3B8', fontSize: '0.82rem' }}>
+            Search menus, reports, customers...
+          </Typography>
+        </Box>
+        <Chip
+          label="Ctrl K"
+          size="small"
+          sx={{
+            height: 20,
+            fontSize: '0.68rem',
+            fontWeight: 700,
+            bgcolor: '#0F172A',
+            color: '#CBD5E1',
+            border: '1px solid #334155'
           }}
         />
-        <IconButton size="small" sx={{ color: '#64748b', p: 0.3, '&:hover': { color: '#e5a93c' } }}>
-          <TuneIcon sx={{ fontSize: 16 }} />
-        </IconButton>
       </Box>
 
       {/* Right Desktop Nav Area */}
-      <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1.5, order: 2 }}>
-        {/* Fiscal Date Indicator */}
-        <Box
+      <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1.25, order: 2 }}>
+        {/* Quick Create Button */}
+        <Button
+          size="small"
+          variant="contained"
+          color="secondary"
+          startIcon={<AddIcon sx={{ fontSize: 17 }} />}
+          onClick={(e) => setQuickCreateAnchor(e.currentTarget)}
           sx={{
-            display: { xs: 'none', md: 'flex' },
-            alignItems: 'center',
-            gap: 1.2,
-            backgroundColor: '#161722',
-            borderRadius: '4px',
-            border: '1px solid #232537',
-            px: 2,
-            py: 0.8,
-            cursor: 'pointer',
-            transition: 'all 0.15s ease',
-            '&:hover': { borderColor: '#e5a93c' }
+            height: 36,
+            px: 1.5,
+            borderRadius: '8px',
+            fontWeight: 700,
+            fontSize: '0.8rem'
           }}
         >
-          <CalendarTodayOutlinedIcon sx={{ color: '#94a3b8', fontSize: 16 }} />
-          <Typography variant="body2" sx={{ color: '#cbd5e1', fontSize: '0.82rem', fontWeight: 500 }}>
-            FY 2026-2027 (Active)
+          New
+        </Button>
+
+        {/* Fiscal Date Indicator */}
+        <Box
+          onClick={() => navigate('/company-settings')}
+          sx={{
+            display: { xs: 'none', lg: 'flex' },
+            alignItems: 'center',
+            gap: 1,
+            backgroundColor: '#1E293B',
+            borderRadius: '8px',
+            border: '1px solid #334155',
+            px: 1.5,
+            height: 36,
+            cursor: 'pointer',
+            transition: 'border-color 150ms ease',
+            '&:hover': { borderColor: '#F59E0B' }
+          }}
+        >
+          <CalendarTodayOutlinedIcon sx={{ color: '#94A3B8', fontSize: 15 }} />
+          <Typography variant="body2" sx={{ color: '#E2E8F0', fontSize: '0.78rem', fontWeight: 500 }}>
+            {company?.name ? `${company.name.split(' ')[0]} · ` : ''}FY 2026-27
           </Typography>
-          <KeyboardArrowDownIcon sx={{ color: '#94a3b8', fontSize: 18 }} />
         </Box>
 
         {/* Refresh Button */}
         <IconButton
+          aria-label="Refresh ledger data"
           onClick={() => {
             dispatch(triggerRefresh());
             dispatch(showNotification({ message: 'Ledger data refreshed', severity: 'info' }));
           }}
           sx={{
-            width: 40,
-            height: 40,
-            backgroundColor: '#161722',
-            border: '1px solid #232537',
-            borderRadius: '4px',
-            color: '#94a3b8',
-            '&:hover': { backgroundColor: '#1e202f', color: '#e5a93c' }
+            width: 36,
+            height: 36,
+            backgroundColor: '#1E293B',
+            border: '1px solid #334155',
+            borderRadius: '8px',
+            color: '#94A3B8',
+            '&:hover': { backgroundColor: '#334155', color: '#F59E0B' }
           }}
         >
           <RefreshIcon sx={{ fontSize: 18 }} />
         </IconButton>
 
+        {/* Keyboard Shortcuts / Help */}
+        <IconButton
+          aria-label="Keyboard shortcuts"
+          onClick={() => setShortcutsOpen(true)}
+          sx={{
+            width: 36,
+            height: 36,
+            backgroundColor: '#1E293B',
+            border: '1px solid #334155',
+            borderRadius: '8px',
+            color: '#94A3B8',
+            '&:hover': { backgroundColor: '#334155', color: '#F59E0B' }
+          }}
+        >
+          <HelpOutlineIcon sx={{ fontSize: 18 }} />
+        </IconButton>
+
         {/* Notification Bell */}
         <IconButton
+          aria-label="Notifications"
+          onClick={(e) => setNotifAnchor(e.currentTarget)}
           sx={{
-            width: 40,
-            height: 40,
-            backgroundColor: '#161722',
-            border: '1px solid #232537',
-            borderRadius: '4px',
-            color: '#94a3b8',
-            '&:hover': { backgroundColor: '#1e202f', color: '#e5a93c' }
+            width: 36,
+            height: 36,
+            backgroundColor: '#1E293B',
+            border: '1px solid #334155',
+            borderRadius: '8px',
+            color: '#94A3B8',
+            '&:hover': { backgroundColor: '#334155', color: '#F59E0B' }
           }}
         >
           <Badge
-            variant="dot"
-            sx={{
-              '& .MuiBadge-badge': {
-                backgroundColor: '#e5a93c',
-                boxShadow: '0 0 8px #e5a93c'
-              }
-            }}
+            badgeContent={auditAlerts.length}
+            color="error"
+            invisible={auditAlerts.length === 0}
           >
-            <NotificationsOutlinedIcon sx={{ fontSize: 20 }} />
+            <NotificationsOutlinedIcon sx={{ fontSize: 19 }} />
           </Badge>
         </IconButton>
 
@@ -397,6 +521,83 @@ export default function Header({ onDrawerToggle }) {
           />
         </Box>
       </Box>
+
+      {/* Quick Create Menu */}
+      <Menu
+        anchorEl={quickCreateAnchor}
+        open={Boolean(quickCreateAnchor)}
+        onClose={() => setQuickCreateAnchor(null)}
+        PaperProps={{ sx: { width: 220, mt: 1, borderRadius: '10px', border: '1px solid #E2E8F0' } }}
+      >
+        {[
+          { label: 'Sales Invoice', path: '/invoices', shortcut: 'Alt+I' },
+          { label: 'Customer Receipt', path: '/payments', shortcut: 'Alt+R' },
+          { label: 'Vendor Bill', path: '/vendor-bills', shortcut: 'Alt+B' },
+          { label: 'Vendor Payment', path: '/vendor-payments', shortcut: 'Alt+P' },
+          { label: 'Operating Expense', path: '/expenses', shortcut: 'Alt+E' },
+          { label: 'Journal Entry', path: '/journals', shortcut: 'Alt+J' },
+          { label: 'Customer Master', path: '/customers' },
+          { label: 'Vendor Master', path: '/vendors' }
+        ].map((item) => (
+          <MenuItem
+            key={item.path}
+            onClick={() => {
+              setQuickCreateAnchor(null);
+              navigate(item.path);
+            }}
+            sx={{ fontSize: '0.84rem', fontWeight: 500, display: 'flex', justifyContent: 'space-between' }}
+          >
+            <span>+ {item.label}</span>
+            {item.shortcut && (
+              <Typography variant="caption" sx={{ color: '#94A3B8', fontSize: '0.7rem' }}>
+                {item.shortcut}
+              </Typography>
+            )}
+          </MenuItem>
+        ))}
+      </Menu>
+
+      {/* Notification Center Menu */}
+      <Menu
+        anchorEl={notifAnchor}
+        open={Boolean(notifAnchor)}
+        onClose={() => setNotifAnchor(null)}
+        PaperProps={{ sx: { width: 320, mt: 1, borderRadius: '10px', border: '1px solid #E2E8F0', p: 1 } }}
+      >
+        <Box sx={{ px: 1.5, py: 0.75, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#0F172A' }}>
+            Accounting Alerts
+          </Typography>
+          <Chip label={`${auditAlerts.length} active`} size="small" sx={{ height: 20, fontSize: '0.7rem' }} />
+        </Box>
+        <Divider sx={{ my: 0.5 }} />
+        {auditAlerts.length === 0 ? (
+          <Typography variant="body2" sx={{ px: 1.5, py: 2, color: '#15803D', fontWeight: 500 }}>
+            All accounting reconciliation checks are passing.
+          </Typography>
+        ) : (
+          auditAlerts.map((al, idx) => (
+            <MenuItem
+              key={idx}
+              onClick={() => {
+                setNotifAnchor(null);
+                navigate(al.path);
+              }}
+              sx={{ borderRadius: '8px', flexDirection: 'column', alignItems: 'flex-start', whiteSpace: 'normal', py: 1 }}
+            >
+              <Typography variant="body2" sx={{ fontWeight: 700, color: al.severity === 'error' ? '#DC2626' : '#B45309' }}>
+                {al.title}
+              </Typography>
+              <Typography variant="caption" sx={{ color: '#64748B' }}>
+                {al.detail}
+              </Typography>
+            </MenuItem>
+          ))
+        )}
+      </Menu>
+
+      <GlobalSearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       {/* =========================================================================
           PROFILE DROPDOWN MENU

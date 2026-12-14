@@ -240,23 +240,37 @@ export default function JournalFormModal({ onClose, onSuccess }) {
             Add Journal Line
           </Button>
 
-          <Box sx={{ p: 2, backgroundColor: isBalanced ? '#ecfdf5' : '#fef2f2', borderRadius: '4px', border: `1px solid ${isBalanced ? '#a7f3d0' : '#fecaca'}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, color: isBalanced ? '#065f46' : '#991b1b' }}>
-                {isBalanced ? '✓ Balanced: Total Debits equal Total Credits' : `⚠ Unbalanced by ₹${diff.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`}
-              </Typography>
-            </Box>
-            <Box sx={{ display: 'flex', gap: 4 }}>
-              <Box>
-                <Typography variant="caption" sx={{ color: '#64748b' }}>Total Debits</Typography>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>₹{totalDebit.toLocaleString('en-IN')}</Typography>
+          {(() => {
+            const isEmpty = totalDebit === 0 && totalCredit === 0;
+            const bgColor = isEmpty ? '#F8FAFC' : isBalanced ? '#ECFDF5' : '#FEF2F2';
+            const borderColor = isEmpty ? '#E2E8F0' : isBalanced ? '#BBF7D0' : '#FECACA';
+            const textColor = isEmpty ? '#475569' : isBalanced ? '#15803D' : '#DC2626';
+            const statusText = isEmpty
+              ? 'Empty Entry — Enter debit and credit amounts across at least two lines.'
+              : isBalanced
+                ? 'Balanced Entry — Total Debits equal Total Credits.'
+                : `Unbalanced Entry — Difference of ₹${diff.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+            return (
+              <Box sx={{ p: 2, backgroundColor: bgColor, borderRadius: '8px', border: `1px solid ${borderColor}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 700, color: textColor }}>
+                    {statusText}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: 'flex', gap: 4 }}>
+                  <Box>
+                    <Typography variant="caption" sx={{ color: '#64748b' }}>Total Debits</Typography>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>₹{totalDebit.toLocaleString('en-IN')}</Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" sx={{ color: '#64748b' }}>Total Credits</Typography>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>₹{totalCredit.toLocaleString('en-IN')}</Typography>
+                  </Box>
+                </Box>
               </Box>
-              <Box>
-                <Typography variant="caption" sx={{ color: '#64748b' }}>Total Credits</Typography>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>₹{totalCredit.toLocaleString('en-IN')}</Typography>
-              </Box>
-            </Box>
-          </Box>
+            );
+          })()}
     </FormLayout>
   );
 }
