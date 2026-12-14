@@ -47,7 +47,6 @@ class VendorBillService {
       otherCharges: billData.otherCharges || 0
     });
 
-    const billNumber = await sequenceService.getNextNumber('BILL');
     const billDate = billData.billDate || new Date().toISOString().slice(0, 10);
     let dueDate = billData.dueDate;
     if (!dueDate) {
@@ -55,6 +54,21 @@ class VendorBillService {
       d.setDate(d.getDate() + (billData.paymentTermsDays || 30));
       dueDate = d.toISOString().slice(0, 10);
     }
+    if (dueDate < billDate) {
+      throw new Error('Due date cannot precede bill date.');
+    }
+
+    const expenseAccountCode = billData.expenseAccountCode || '5990';
+    const accounts = jsonStore.readSync('accounts.json') || [];
+    const expAcc = accounts.find((a) => a.code === expenseAccountCode);
+    if (!expAcc) {
+      throw new Error(`Expense/Asset account '${expenseAccountCode}' does not exist.`);
+    }
+    if (!expAcc.isActive) {
+      throw new Error(`Account '${expAcc.name}' (${expenseAccountCode}) is inactive.`);
+    }
+
+    const billNumber = await sequenceService.getNextNumber('BILL', { date: billDate });
 
     const newBill = {
       id: uuidv4(),
@@ -69,7 +83,7 @@ class VendorBillService {
       paymentTerms: billData.paymentTerms || 'Net 30',
       description: billData.description || 'Vendor Supply Bill',
       currency: company.baseCurrency || 'INR',
-      expenseAccountCode: billData.expenseAccountCode || '5010',
+      expenseAccountCode,
       isTaxInclusive: Boolean(billData.isTaxInclusive),
       taxType: calculated.taxType,
       items: calculated.items,

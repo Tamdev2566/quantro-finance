@@ -142,15 +142,17 @@ export default function VendorBillFormModal({ open, onClose, onSuccess }) {
           <Controller
             name="expenseAccountCode"
             control={control}
+            rules={{ required: 'Expense / Asset account is required' }}
             render={({ field }) => (
               <AsyncAutocomplete
                 type="accounts"
                 accountType="Expenses"
-                label="Expense Account Mapping"
-                placeholder="Type code or name (e.g. 5110)..."
+                label="Expense / Cost Account *"
+                placeholder="Type code or name (e.g. 5150 Office Supplies)..."
                 value={field.value}
                 onChange={(val) => field.onChange(val)}
-                extraOptions={[{ id: '', label: 'Auto-allocate per items' }]}
+                error={!!errors.expenseAccountCode}
+                helperText={errors.expenseAccountCode?.message}
               />
             )}
           />

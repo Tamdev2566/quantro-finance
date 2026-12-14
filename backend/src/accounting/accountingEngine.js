@@ -48,6 +48,9 @@ class AccountingEngine {
     if (diff.isGreaterThan(0.01)) {
       throw new Error(`Journal is unbalanced! Total Debits (${roundNumber(totalDebit)}) != Total Credits (${roundNumber(totalCredit)}). Difference: ${roundNumber(diff)}`);
     }
+    if (totalDebit.isLessThanOrEqualTo(0) || totalCredit.isLessThanOrEqualTo(0)) {
+      throw new Error('Empty zero-value journals cannot be posted.');
+    }
 
     return {
       totalDebit: roundNumber(totalDebit),
@@ -80,7 +83,8 @@ class AccountingEngine {
       balanceMap[acc.code] = {
         debitSum: toDecimal(0),
         creditSum: toDecimal(0),
-        opening: toDecimal(acc.openingBalance || 0),
+        openingDebit: toDecimal(0),
+        openingCredit: toDecimal(0),
         type: acc.type
       };
     });
@@ -91,6 +95,10 @@ class AccountingEngine {
           if (balanceMap[line.accountCode]) {
             balanceMap[line.accountCode].debitSum = add(balanceMap[line.accountCode].debitSum, line.debit || 0);
             balanceMap[line.accountCode].creditSum = add(balanceMap[line.accountCode].creditSum, line.credit || 0);
+            if (j.transactionType === 'OPENING') {
+              balanceMap[line.accountCode].openingDebit = add(balanceMap[line.accountCode].openingDebit, line.debit || 0);
+              balanceMap[line.accountCode].openingCredit = add(balanceMap[line.accountCode].openingCredit, line.credit || 0);
+            }
           }
         });
       }
@@ -98,15 +106,17 @@ class AccountingEngine {
 
     return accounts.map((acc) => {
       const b = balanceMap[acc.code];
-      let currentBal;
-      if (acc.type === 'Assets' || acc.type === 'Expenses') {
-        currentBal = add(b.opening, subtract(b.debitSum, b.creditSum));
-      } else {
-        currentBal = add(b.opening, subtract(b.creditSum, b.debitSum));
-      }
+      const isDebitNormal = acc.type === 'Assets' || acc.type === 'Expenses';
+      const currentBal = isDebitNormal
+        ? subtract(b.debitSum, b.creditSum)
+        : subtract(b.creditSum, b.debitSum);
+      const openingBal = isDebitNormal
+        ? subtract(b.openingDebit, b.openingCredit)
+        : subtract(b.openingCredit, b.openingDebit);
 
       return {
         ...acc,
+        openingBalance: roundNumber(openingBal),
         currentBalance: roundNumber(currentBal)
       };
     });
@@ -123,14 +133,18 @@ class AccountingEngine {
     currency = 'INR',
     createdBy = 'System User',
     linkedTransactionId = null,
-    status = 'Posted'
+    status = 'Posted',
+    idempotencyKey = null
   }) {
-    const journalNumber = await sequenceService.getNextNumber('JE');
-
     return jsonStore.transaction(['accounts.json', 'journal_entries.json', 'periods.json'], async (tx) => {
       const accounts = tx.get('accounts.json');
       const journals = tx.get('journal_entries.json');
       const periods = tx.get('periods.json');
+
+      if (idempotencyKey) {
+        const existing = journals.find((j) => j.idempotencyKey === idempotencyKey);
+        if (existing) return existing;
+      }
 
       const accountsMap = {};
       accounts.forEach((a) => {
@@ -151,6 +165,11 @@ class AccountingEngine {
         periods
       });
 
+      const journalNumber = await sequenceService.getNextNumber('JE', {
+        date: postingDate,
+        existingNumbers: journals.map((j) => j.journalNumber)
+      });
+
       const journalEntry = {
         id: uuidv4(),
         journalNumber,
@@ -167,7 +186,8 @@ class AccountingEngine {
         createdBy,
         createdDate: new Date().toISOString(),
         status,
-        linkedTransactionId
+        linkedTransactionId,
+        idempotencyKey
       };
 
       journals.push(journalEntry);
@@ -204,6 +224,9 @@ class AccountingEngine {
       if (targetJournal.status !== 'Posted') {
         throw new Error(`Only posted journals can be reversed. Current status: ${targetJournal.status}`);
       }
+      if (targetJournal.isReversed) {
+        throw new Error(`Journal ${targetJournal.journalNumber} has already been reversed.`);
+      }
 
       const today = new Date().toISOString().slice(0, 10);
       this.checkPeriodLock(today, periods);
@@ -216,7 +239,10 @@ class AccountingEngine {
         description: `Reversal of ${targetJournal.journalNumber}: ${line.description || ''}`
       }));
 
-      const reversalNumber = await sequenceService.getNextNumber('JE');
+      const reversalNumber = await sequenceService.getNextNumber('JE', {
+        date: today,
+        existingNumbers: journals.map((j) => j.journalNumber)
+      });
       const reversalEntry = {
         id: uuidv4(),
         journalNumber: reversalNumber,
@@ -236,7 +262,8 @@ class AccountingEngine {
         linkedTransactionId: targetJournal.id
       };
 
-      targetJournal.status = 'Reversed';
+      targetJournal.isReversed = true;
+      targetJournal.reversedAt = new Date().toISOString();
       targetJournal.reversalJournalId = reversalEntry.id;
 
       journals.push(reversalEntry);

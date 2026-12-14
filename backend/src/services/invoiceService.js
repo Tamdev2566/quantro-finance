@@ -35,7 +35,6 @@ class InvoiceService {
       otherCharges: invoiceData.otherCharges || 0
     });
 
-    const invoiceNumber = await sequenceService.getNextNumber('INV');
     const invoiceDate = invoiceData.invoiceDate || new Date().toISOString().slice(0, 10);
 
     let dueDate = invoiceData.dueDate;
@@ -44,6 +43,11 @@ class InvoiceService {
       d.setDate(d.getDate() + (invoiceData.paymentTermsDays || 30));
       dueDate = d.toISOString().slice(0, 10);
     }
+    if (dueDate < invoiceDate) {
+      throw new Error('Due date cannot precede invoice date.');
+    }
+
+    const invoiceNumber = await sequenceService.getNextNumber('INV', { date: invoiceDate });
 
     const newInvoice = {
       id: uuidv4(),

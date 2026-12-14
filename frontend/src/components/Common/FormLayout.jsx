@@ -58,7 +58,7 @@ export default function FormLayout({
           flexWrap: 'wrap'
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: 'auto' }}>
           {onBack && (
             <Button
               startIcon={<ArrowBackIcon sx={{ fontSize: 18 }} />}
@@ -124,20 +124,21 @@ export default function FormLayout({
       <Box
         sx={{
           flexShrink: 0,
-          mt: 1.5,
-          pt: 1.5,
+          mt: { xs: 1, sm: 1.5 },
+          pt: { xs: 1, sm: 1.5 },
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
           borderTop: '1px solid #f1f5f9',
-          gap: 2
+          gap: { xs: 1, sm: 2 }
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {footerLeft}
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: 'auto' }}>
           {footerRight ? (
             footerRight
           ) : (
@@ -149,7 +150,7 @@ export default function FormLayout({
                   disabled={loading}
                   sx={{
                     borderRadius: '6px',
-                    px: 3,
+                    px: { xs: 2, sm: 3 },
                     fontWeight: 600,
                     color: '#64748b',
                     border: '1px solid #cbd5e1',
@@ -172,7 +173,7 @@ export default function FormLayout({
                   color: '#0f172a',
                   fontWeight: 700,
                   borderRadius: '6px',
-                  px: 3.5,
+                  px: { xs: 2.5, sm: 3.5 },
                   py: 0.8,
                   textTransform: 'none',
                   fontSize: '0.875rem',

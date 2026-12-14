@@ -80,12 +80,20 @@ export default function ReconciliationView() {
 
   const calculatedBookClosing = openingNum + (matchedCredits - matchedDebits);
   const difference = closingNum - calculatedBookClosing;
-  const isBalanced = Math.abs(difference) < 0.01;
+  const isZeroWithPending = Math.abs(openingNum) < 0.01 && Math.abs(closingNum) < 0.01 && transactions.length > 0 && selectedTxnIds.length === 0;
+  const isBalanced = Math.abs(difference) < 0.01 && !isZeroWithPending;
+  const reconStatus = isZeroWithPending
+    ? 'Not Started'
+    : isBalanced
+      ? 'Reconciled'
+      : selectedTxnIds.length > 0
+        ? 'Difference Found'
+        : 'In Progress';
 
   const handleCompleteReconciliation = async () => {
     try {
       setLoading(true);
-      await bankingService.reconcileBank({
+      const res = await bankingService.reconcileBank({
         bankAccountId: selectedAccountId,
         periodStart,
         periodEnd,
@@ -93,7 +101,13 @@ export default function ReconciliationView() {
         statementClosingBalance: closingNum,
         matchedTransactionIds: selectedTxnIds
       });
-      dispatch(showNotification({ message: 'Bank Reconciliation finalized & logged!', severity: 'success' }));
+      const status = res?.data?.status || reconStatus;
+      dispatch(showNotification({
+        message: status === 'Reconciled'
+          ? 'Bank Reconciliation finalized & balanced!'
+          : `Reconciliation saved with status: ${status}`,
+        severity: status === 'Reconciled' ? 'success' : 'warning'
+      }));
     } catch (err) {
       dispatch(showNotification({ message: err.message, severity: 'error' }));
     } finally {

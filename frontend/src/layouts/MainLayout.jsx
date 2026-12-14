@@ -35,8 +35,8 @@ export default function MainLayout() {
     <Box
       sx={{
         display: 'flex',
-        height: '100vh',
-        maxHeight: '100vh',
+        height: '100%',
+        maxHeight: '100%',
         backgroundColor: '#0c0d14',
         overflow: 'hidden'
       }}
@@ -46,7 +46,7 @@ export default function MainLayout() {
           display: { xs: 'none', md: 'block' },
           flexShrink: 0,
           width: 260,
-          height: '100vh',
+          height: '100%',
           overflow: 'hidden'
         }}
       >
@@ -62,7 +62,7 @@ export default function MainLayout() {
           display: { xs: 'block', md: 'none' },
           '& .MuiDrawer-paper': {
             width: 260,
-            height: '100vh',
+            height: '100%',
             boxSizing: 'border-box',
             backgroundColor: '#0c0d14',
             borderRight: '1px solid rgba(255, 255, 255, 0.08)',

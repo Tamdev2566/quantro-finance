@@ -28,18 +28,40 @@ class TaxEngine {
     taxExempt = false,
     isInterState = false
   }) {
-    const qty = toDecimal(quantity);
-    const price = toDecimal(unitPrice);
+    const qtyNum = Number(quantity);
+    const priceNum = Number(unitPrice);
+    const discPctNum = Number(discountPercent || 0);
+    const discAmtNum = Number(discountAmount || 0);
+    const taxRateNum = Number(taxRate || 0);
+
+    if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+      throw new Error('Quantity must be greater than zero.');
+    }
+    if (!Number.isFinite(priceNum) || priceNum < 0) {
+      throw new Error('Unit price must be zero or a positive number.');
+    }
+    if (!Number.isFinite(discPctNum) || discPctNum < 0 || discPctNum > 100) {
+      throw new Error('Discount percentage must be between 0 and 100.');
+    }
+    if (!Number.isFinite(discAmtNum) || discAmtNum < 0) {
+      throw new Error('Discount amount cannot be negative.');
+    }
+    if (!Number.isFinite(taxRateNum) || taxRateNum < 0 || taxRateNum > 100) {
+      throw new Error('Tax rate must be between 0 and 100.');
+    }
+
+    const qty = toDecimal(qtyNum);
+    const price = toDecimal(priceNum);
     const lineTotal = multiply(qty, price);
 
     let disc = toDecimal(0);
-    if (discountPercent > 0) {
-      disc = divide(multiply(lineTotal, discountPercent), 100);
-    } else if (discountAmount > 0) {
-      disc = toDecimal(discountAmount);
+    if (discPctNum > 0) {
+      disc = divide(multiply(lineTotal, discPctNum), 100);
+    } else if (discAmtNum > 0) {
+      disc = toDecimal(discAmtNum);
     }
     if (disc.isGreaterThan(lineTotal)) {
-      disc = lineTotal;
+      throw new Error('Discount amount cannot exceed line subtotal.');
     }
 
     const netBeforeTax = subtract(lineTotal, disc);

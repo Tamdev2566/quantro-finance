@@ -125,13 +125,27 @@ class DashboardService {
       currentBalance: b.currentBalance || 0
     }));
 
-    const recentOrders = invoices.slice(0, 5).map((inv) => ({
-      id: inv.invoiceNumber || inv.id,
-      name: inv.customerName || 'Customer',
-      amount: inv.totalAmount || 0,
-      status: inv.status || 'Draft',
-      date: inv.invoiceDate || inv.issueDate || ''
-    }));
+    const recentOrders = [...invoices]
+      .sort((a, b) => (b.invoiceDate || b.createdAt || '').localeCompare(a.invoiceDate || a.createdAt || ''))
+      .slice(0, 5)
+      .map((inv) => {
+        const total = roundNumber(inv.grandTotal !== undefined ? inv.grandTotal : (inv.totalAmount || 0));
+        const paid = roundNumber(inv.paidAmount || 0);
+        const outstanding = roundNumber(
+          inv.outstandingAmount !== undefined ? inv.outstandingAmount : subtract(total, paid)
+        );
+        return {
+          id: inv.invoiceNumber || inv.id,
+          name: inv.customerName || 'Customer',
+          amount: total,
+          taxableAmount: roundNumber(inv.taxableTotal || 0),
+          paidAmount: paid,
+          outstandingAmount: outstanding,
+          status: inv.status || 'Draft',
+          paymentStatus: outstanding <= 0.01 && total > 0 ? 'Paid' : (paid > 0 ? 'Partially Paid' : (inv.status === 'Draft' ? 'Draft' : 'Unpaid')),
+          date: inv.invoiceDate || inv.issueDate || ''
+        };
+      });
 
     const productMap = {};
     invoices.forEach((inv) => {
@@ -141,7 +155,7 @@ class DashboardService {
           productMap[desc] = { name: desc, orders: 0, revenue: 0 };
         }
         productMap[desc].orders += (item.quantity || 1);
-        productMap[desc].revenue = roundNumber(add(productMap[desc].revenue, item.amount || ((item.quantity || 1) * (item.unitPrice || 0))));
+        productMap[desc].revenue = roundNumber(add(productMap[desc].revenue, item.taxableAmount || item.lineTotal || item.amount || ((item.quantity || 1) * (item.unitPrice || 0))));
       });
     });
     const topProducts = Object.values(productMap).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
@@ -153,11 +167,32 @@ class DashboardService {
     });
     const customersByLocation = Object.entries(locationMap).map(([location, count]) => ({ location, count }));
 
+    const trialBalance = reportService.getTrialBalance();
+    const balanceSheet = reportService.getBalanceSheet();
+    const bankModuleTotal = roundNumber(
+      bankAccounts.reduce((sum, b) => add(sum, b.currentBalance || 0), toDecimal(0))
+    );
+    const ledgerBankTotal = roundNumber(bankBalance);
+    const auditIssues = [];
+    if (!trialBalance.totals.isBalanced) {
+      auditIssues.push('Trial Balance debits and credits do not match.');
+    }
+    if (!balanceSheet.isBalanced) {
+      auditIssues.push(`Balance Sheet out of balance by INR ${Math.abs(roundNumber(subtract(balanceSheet.totalAssets, balanceSheet.totalLiabilitiesAndEquity)))}.`);
+    }
+    if (Math.abs(bankModuleTotal - ledgerBankTotal) >= 0.01) {
+      auditIssues.push(`Bank Accounts total (INR ${bankModuleTotal}) differs from Bank Ledger total (INR ${ledgerBankTotal}).`);
+    }
+
     return {
       filter,
       dateRange: { startDate, endDate },
       ordersCount: invoices.length,
       customersCount: customers.length,
+      auditStatus: {
+        isAuditReady: auditIssues.length === 0,
+        issues: auditIssues
+      },
       cards: {
         totalRevenue: pnl.revenue.total,
         totalExpenses: pnl.totalExpenses,

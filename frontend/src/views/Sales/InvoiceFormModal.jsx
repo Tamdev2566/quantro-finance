@@ -270,9 +270,14 @@ export default function InvoiceFormModal({ open, onClose, onSuccess, invoiceToEd
                       <TextField
                         size="small"
                         type="number"
-                        inputProps={{ min: 1 }}
+                        inputProps={{ min: 0.01, step: 'any' }}
                         sx={{ width: 80 }}
-                        {...register(`items.${idx}.quantity`, { required: true })}
+                        error={!!errors.items?.[idx]?.quantity}
+                        helperText={errors.items?.[idx]?.quantity?.message}
+                        {...register(`items.${idx}.quantity`, {
+                          required: 'Required',
+                          min: { value: 0.01, message: '> 0' }
+                        })}
                       />
                     </TableCell>
                     <TableCell align="right">
@@ -282,16 +287,26 @@ export default function InvoiceFormModal({ open, onClose, onSuccess, invoiceToEd
                         inputProps={{ min: 0, step: 0.01 }}
                         placeholder="0.00"
                         sx={{ width: 120 }}
-                        {...register(`items.${idx}.unitPrice`, { required: true })}
+                        error={!!errors.items?.[idx]?.unitPrice}
+                        helperText={errors.items?.[idx]?.unitPrice?.message}
+                        {...register(`items.${idx}.unitPrice`, {
+                          required: 'Required',
+                          min: { value: 0, message: '>= 0' }
+                        })}
                       />
                     </TableCell>
                     <TableCell align="right">
                       <TextField
                         size="small"
                         type="number"
-                        inputProps={{ min: 0, max: 100 }}
-                        sx={{ width: 75 }}
-                        {...register(`items.${idx}.discountPercent`)}
+                        inputProps={{ min: 0, max: 100, step: 0.01 }}
+                        sx={{ width: 85 }}
+                        error={!!errors.items?.[idx]?.discountPercent}
+                        helperText={errors.items?.[idx]?.discountPercent?.message}
+                        {...register(`items.${idx}.discountPercent`, {
+                          min: { value: 0, message: '0-100%' },
+                          max: { value: 100, message: 'Max 100%' }
+                        })}
                       />
                     </TableCell>
                     <TableCell align="right">

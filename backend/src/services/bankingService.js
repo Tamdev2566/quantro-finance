@@ -36,25 +36,53 @@ class BankingService {
       throw new Error('Account name, account number, and bank name are required.');
     }
 
-    return jsonStore.transaction(['bank_accounts.json', 'accounts.json'], async (tx) => {
+    const openingBalance = roundNumber(data.openingBalance || 0);
+    if (openingBalance < 0) {
+      throw new Error('Opening balance cannot be negative.');
+    }
+
+    const createdBank = await jsonStore.transaction(['bank_accounts.json', 'accounts.json'], async (tx) => {
       const bankAccounts = tx.get('bank_accounts.json');
       const accounts = tx.get('accounts.json');
 
-      const id = `BANK-${Date.now().toString().slice(-4)}`;
-      let ledgerCode = data.ledgerAccountCode;
+      const duplicateNum = bankAccounts.find(
+        (b) => (b.accountNumber || '').trim() === data.accountNumber.trim()
+      );
+      if (duplicateNum) {
+        throw new Error(`Bank account number '${data.accountNumber.trim()}' already exists.`);
+      }
 
-      if (!ledgerCode) {
-        ledgerCode = `10${bankAccounts.length + 2}0`;
+      const id = `BANK-${Date.now().toString().slice(-4)}${Math.floor(Math.random() * 90 + 10)}`;
+      let ledgerCode = data.ledgerAccountCode ? String(data.ledgerAccountCode).trim() : '';
+
+      if (ledgerCode) {
+        const linkedElsewhere = bankAccounts.find((b) => b.ledgerAccountCode === ledgerCode);
+        if (linkedElsewhere) {
+          throw new Error(`Ledger account '${ledgerCode}' is already linked to bank account '${linkedElsewhere.accountName}'.`);
+        }
+        const existingLedger = accounts.find((a) => a.code === ledgerCode);
+        if (!existingLedger) {
+          throw new Error(`Ledger account '${ledgerCode}' does not exist in Chart of Accounts.`);
+        }
+      } else {
+        let candidateNum = 1020;
+        while (
+          accounts.some((a) => a.code === String(candidateNum)) ||
+          bankAccounts.some((b) => b.ledgerAccountCode === String(candidateNum))
+        ) {
+          candidateNum += 10;
+        }
+        ledgerCode = String(candidateNum);
         accounts.push({
           code: ledgerCode,
-          name: `${data.bankName} - ${data.accountName}`,
+          name: `${data.bankName.trim()} - ${data.accountName.trim()}`,
           type: 'Assets',
           category: 'Bank',
-          description: `Bank account ${data.accountNumber}`,
+          description: `Bank account ${data.accountNumber.trim()}`,
           isActive: true,
           isSystem: false,
-          openingBalance: roundNumber(data.openingBalance || 0),
-          currentBalance: roundNumber(data.openingBalance || 0)
+          openingBalance: 0,
+          currentBalance: 0
         });
         tx.set('accounts.json', accounts);
       }
@@ -64,10 +92,13 @@ class BankingService {
         accountName: data.accountName.trim(),
         accountNumber: data.accountNumber.trim(),
         bankName: data.bankName.trim(),
+        accountType: data.accountType || 'Current',
         ifsc: (data.ifsc || '').trim().toUpperCase(),
         branch: data.branch || '',
+        currency: data.currency || 'INR',
+        openingBalanceDate: data.openingBalanceDate || new Date().toISOString().slice(0, 10),
         ledgerAccountCode: ledgerCode,
-        currentBalance: roundNumber(data.openingBalance || 0),
+        currentBalance: openingBalance,
         isActive: true
       };
 
@@ -85,6 +116,36 @@ class BankingService {
 
       return newBankAccount;
     });
+
+    if (openingBalance > 0) {
+      const offsetCode = data.openingOffsetAccountCode || '3090';
+      await accountingEngine.postJournal({
+        transactionDate: createdBank.openingBalanceDate,
+        postingDate: createdBank.openingBalanceDate,
+        referenceNumber: `OB-${createdBank.id}`,
+        transactionType: 'OPENING',
+        description: `Opening balance for ${createdBank.bankName} - ${createdBank.accountName}`,
+        sourceModule: 'Banking',
+        lines: [
+          {
+            accountCode: createdBank.ledgerAccountCode,
+            debit: openingBalance,
+            credit: 0,
+            description: `Opening bank balance (${createdBank.accountNumber})`
+          },
+          {
+            accountCode: offsetCode,
+            debit: 0,
+            credit: openingBalance,
+            description: `Opening balance offset for ${createdBank.accountName}`
+          }
+        ],
+        createdBy: user,
+        status: 'Posted'
+      });
+    }
+
+    return createdBank;
   }
 
   async transferFunds({
@@ -205,11 +266,35 @@ class BankingService {
     statementOpeningBalance,
     statementClosingBalance,
     matchedTransactionIds = [],
+    outstandingCheques = 0,
+    depositsInTransit = 0,
+    bankCharges = 0,
+    interestEarned = 0,
     adjustments = [],
+    saveAsDraft = false,
     notes = '',
     user = 'System User'
   }) {
-    const recNumber = await sequenceService.getNextNumber('REC');
+    if (!bankAccountId) throw new Error('Bank account is required.');
+    if (!periodStart || !periodEnd) throw new Error('Valid statement start and end dates are required.');
+    if (periodEnd < periodStart) throw new Error('Statement end date cannot precede start date.');
+
+    const openBal = Number(statementOpeningBalance);
+    const closeBal = Number(statementClosingBalance);
+    if (!Number.isFinite(openBal) || !Number.isFinite(closeBal)) {
+      throw new Error('Valid numeric statement opening and closing balances are required.');
+    }
+
+    const bankTxnsAll = jsonStore.readSync('bank_transactions.json') || [];
+    const accountTxns = bankTxnsAll.filter((t) => t.bankAccountId === bankAccountId);
+    const hasUnmatchedActivity = accountTxns.length > 0 && matchedTransactionIds.length === 0;
+    const isZeroStatement = Math.abs(openBal) < 0.01 && Math.abs(closeBal) < 0.01;
+
+    if (!saveAsDraft && isZeroStatement && hasUnmatchedActivity) {
+      throw new Error('Cannot mark as Reconciled with zero statement balances and zero matched transactions.');
+    }
+
+    const recNumber = await sequenceService.getNextNumber('REC', { date: periodEnd });
 
     return jsonStore.transaction(['reconciliations.json', 'bank_transactions.json'], async (tx) => {
       const reconciliations = tx.get('reconciliations.json') || [];
@@ -219,17 +304,36 @@ class BankingService {
       let matchedDebits = 0;
 
       bankTransactions.forEach((t) => {
-        if (matchedTransactionIds.includes(t.id)) {
-          t.reconciled = true;
-          t.reconciledAt = new Date().toISOString();
-          t.reconciliationId = recNumber;
+        if (t.bankAccountId === bankAccountId && matchedTransactionIds.includes(t.id)) {
+          if (!saveAsDraft) {
+            t.reconciled = true;
+            t.reconciledAt = new Date().toISOString();
+            t.reconciliationId = recNumber;
+          }
           if (t.type === 'CREDIT') matchedCredits = roundNumber(add(matchedCredits, t.amount));
           if (t.type === 'DEBIT') matchedDebits = roundNumber(add(matchedDebits, t.amount));
         }
       });
 
-      const calculatedBookClosing = roundNumber(add(statementOpeningBalance, subtract(matchedCredits, matchedDebits)));
-      const difference = roundNumber(subtract(statementClosingBalance, calculatedBookClosing));
+      const netAdjustments = roundNumber(
+        subtract(
+          add(depositsInTransit || 0, interestEarned || 0),
+          add(outstandingCheques || 0, bankCharges || 0)
+        )
+      );
+      const calculatedBookClosing = roundNumber(add(openBal, subtract(matchedCredits, matchedDebits)));
+      const adjustedStatementClosing = roundNumber(add(closeBal, netAdjustments));
+      const difference = roundNumber(subtract(adjustedStatementClosing, calculatedBookClosing));
+      const isBalanced = Math.abs(difference) < 0.01;
+
+      let status = 'In Progress';
+      if (saveAsDraft) {
+        status = matchedTransactionIds.length > 0 ? 'In Progress' : 'Not Started';
+      } else if (!isBalanced) {
+        status = 'Difference Found';
+      } else {
+        status = 'Reconciled';
+      }
 
       const recRecord = {
         id: uuidv4(),
@@ -237,14 +341,21 @@ class BankingService {
         bankAccountId,
         periodStart,
         periodEnd,
-        statementOpeningBalance: roundNumber(statementOpeningBalance),
-        statementClosingBalance: roundNumber(statementClosingBalance),
+        statementOpeningBalance: roundNumber(openBal),
+        statementClosingBalance: roundNumber(closeBal),
+        outstandingCheques: roundNumber(outstandingCheques || 0),
+        depositsInTransit: roundNumber(depositsInTransit || 0),
+        bankCharges: roundNumber(bankCharges || 0),
+        interestEarned: roundNumber(interestEarned || 0),
         matchedCredits,
         matchedDebits,
         calculatedBookClosing,
+        adjustedStatementClosing,
         difference,
-        isBalanced: Math.abs(difference) < 0.01,
+        isBalanced,
+        status,
         matchedCount: matchedTransactionIds.length,
+        totalAccountTransactions: accountTxns.length,
         matchedTransactionIds,
         adjustments,
         notes,

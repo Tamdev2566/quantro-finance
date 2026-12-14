@@ -82,27 +82,39 @@ class PaymentService {
       throw new Error(`Allocated total cannot exceed the received payment amount.`);
     }
 
+    const journalLines = [
+      {
+        accountCode: depositAccountCode,
+        debit: totalAmount,
+        credit: 0,
+        description: `Receipt from ${customer.name}`
+      }
+    ];
+    if (allocatedSum.isGreaterThan(0)) {
+      journalLines.push({
+        accountCode: '1200',
+        debit: 0,
+        credit: roundNumber(allocatedSum),
+        description: `Payment applied to customer account ${customer.name}`
+      });
+    }
+    if (unallocatedAmount > 0) {
+      journalLines.push({
+        accountCode: '2400',
+        debit: 0,
+        credit: unallocatedAmount,
+        description: `Customer advance received from ${customer.name}`
+      });
+    }
+
         const journal = await accountingEngine.postJournal({
           transactionDate: paymentDate,
           postingDate: paymentDate,
           referenceNumber: paymentNumber,
-          transactionType: 'PAYMENT',
+          transactionType: unallocatedAmount > 0 && allocatedSum.isZero() ? 'CUSTOMER_ADVANCE' : 'PAYMENT',
           description: `Customer payment received from ${customer.name} via ${paymentMethod} (${paymentNumber})`,
           sourceModule: 'Sales & Receivables',
-          lines: [
-            {
-              accountCode: depositAccountCode,
-              debit: totalAmount,
-              credit: 0,
-              description: `Receipt from ${customer.name}`
-            },
-            {
-              accountCode: '1200',
-              debit: 0,
-              credit: totalAmount,
-              description: `Payment applied to customer account ${customer.name}`
-            }
-          ],
+          lines: journalLines,
           createdBy: user,
           status: 'Posted'
         });

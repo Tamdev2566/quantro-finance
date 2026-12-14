@@ -1651,16 +1651,18 @@ export default function DashboardView() {
               sx={{
                 p: 1.4,
                 borderRadius: '8px',
-                bgcolor: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.2)',
+                bgcolor: data?.auditStatus?.isAuditReady === false ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)',
+                border: data?.auditStatus?.isAuditReady === false ? '1px solid rgba(239, 68, 68, 0.25)' : '1px solid rgba(16, 185, 129, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1
               }}
             >
-              <CheckCircleOutlineOutlinedIcon sx={{ color: '#059669', fontSize: 18 }} />
-              <Typography variant="caption" sx={{ color: '#065f46', fontWeight: 600 }}>
-                Audit Ready: All journals are double-entry balanced with automated GST state-code splits.
+              <CheckCircleOutlineOutlinedIcon sx={{ color: data?.auditStatus?.isAuditReady === false ? '#dc2626' : '#059669', fontSize: 18 }} />
+              <Typography variant="caption" sx={{ color: data?.auditStatus?.isAuditReady === false ? '#991b1b' : '#065f46', fontWeight: 600 }}>
+                {data?.auditStatus?.isAuditReady === false
+                  ? `Reconciliation Alert: ${data.auditStatus.issues?.[0] || 'Financial statements require reconciliation.'}`
+                  : 'Audit Ready: All journals are double-entry balanced and financial statements reconcile.'}
               </Typography>
             </Box>
           </Card>

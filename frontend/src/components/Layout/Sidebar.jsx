@@ -168,7 +168,7 @@ export default function Sidebar({ onItemClick }) {
         width: DRAWER_WIDTH,
         flexShrink: 0,
         height: '100%',
-        maxHeight: '100vh',
+        maxHeight: '100%',
         backgroundColor: '#0c0d14',
         p: 2,
         boxSizing: 'border-box',

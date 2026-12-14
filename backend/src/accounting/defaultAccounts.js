@@ -88,6 +88,17 @@ export const DEFAULT_ACCOUNTS = [
     currentBalance: 0
   },
   {
+    code: '1550',
+    name: 'Supplier Advances',
+    type: 'Assets',
+    category: 'Supplier Advances',
+    description: 'Advance payments made to vendors pending bill adjustment',
+    isActive: true,
+    isSystem: true,
+    openingBalance: 0,
+    currentBalance: 0
+  },
+  {
     code: '1610',
     name: 'Input CGST',
     type: 'Assets',
@@ -177,6 +188,17 @@ export const DEFAULT_ACCOUNTS = [
     currentBalance: 0
   },
   {
+    code: '2140',
+    name: 'TDS Payable',
+    type: 'Liabilities',
+    category: 'TDS Payable',
+    description: 'Tax Deducted at Source payable to government',
+    isActive: true,
+    isSystem: true,
+    openingBalance: 0,
+    currentBalance: 0
+  },
+  {
     code: '2200',
     name: 'Bank Loans & Term Borrowings',
     type: 'Liabilities',
@@ -195,6 +217,17 @@ export const DEFAULT_ACCOUNTS = [
     description: 'Incurred expenses unpaid at period end',
     isActive: true,
     isSystem: false,
+    openingBalance: 0,
+    currentBalance: 0
+  },
+  {
+    code: '2400',
+    name: 'Customer Advances',
+    type: 'Liabilities',
+    category: 'Customer Advances',
+    description: 'Advance payments received from customers pending invoice adjustment',
+    isActive: true,
+    isSystem: true,
     openingBalance: 0,
     currentBalance: 0
   },
@@ -243,6 +276,17 @@ export const DEFAULT_ACCOUNTS = [
     openingBalance: 0,
     currentBalance: 0
   },
+  {
+    code: '3090',
+    name: 'Opening Balance Equity',
+    type: 'Equity',
+    category: 'Opening Balance',
+    description: 'Offset account for balanced opening balance journal entries',
+    isActive: true,
+    isSystem: true,
+    openingBalance: 0,
+    currentBalance: 0
+  },
 
   {
     code: '4010',
@@ -286,6 +330,17 @@ export const DEFAULT_ACCOUNTS = [
     description: 'Direct procurement and production costs',
     isActive: true,
     isSystem: true,
+    openingBalance: 0,
+    currentBalance: 0
+  },
+  {
+    code: '5020',
+    name: 'Direct Expenses',
+    type: 'Expenses',
+    category: 'Direct Expenses',
+    description: 'Direct freight, job-work, and production overheads',
+    isActive: true,
+    isSystem: false,
     openingBalance: 0,
     currentBalance: 0
   },
@@ -337,7 +392,7 @@ export const DEFAULT_ACCOUNTS = [
     code: '5150',
     name: 'Office & Admin Supplies',
     type: 'Expenses',
-    category: 'Office Expenses',
+    category: 'Administrative Expenses',
     description: 'Stationery, pantry supplies, printing',
     isActive: true,
     isSystem: false,
@@ -372,6 +427,17 @@ export const DEFAULT_ACCOUNTS = [
     type: 'Expenses',
     category: 'Depreciation',
     description: 'Non-cash write-down of asset values over time',
+    isActive: true,
+    isSystem: false,
+    openingBalance: 0,
+    currentBalance: 0
+  },
+  {
+    code: '5190',
+    name: 'Finance Costs & Interest Expense',
+    type: 'Expenses',
+    category: 'Finance Costs',
+    description: 'Interest on loans, overdrafts, and financing charges',
     isActive: true,
     isSystem: false,
     openingBalance: 0,

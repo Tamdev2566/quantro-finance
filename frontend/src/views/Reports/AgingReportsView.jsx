@@ -26,6 +26,10 @@ export default function AgingReportsView({ defaultType = 'receivables' }) {
   const [payData, setPayData] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    setTab(defaultType === 'payables' ? 1 : 0);
+  }, [defaultType]);
+
   const fetchAging = async () => {
     try {
       setLoading(true);
@@ -129,25 +133,33 @@ export default function AgingReportsView({ defaultType = 'receivables' }) {
     {
       header: isReceivables ? 'Customer Name' : 'Vendor Name',
       field: 'partyName',
-      minWidth: 200,
-      cellStyle: { fontWeight: 700, color: '#0f172a' }
+      minWidth: 190,
+      cellStyle: { fontWeight: 700, color: '#0f172a' },
+      render: (r) => r.partyName || r.customerName || r.vendorName || 'Unknown Party'
     },
     {
-      header: '0–30 Days (Current)',
-      field: 'current',
+      header: 'Not Due',
+      field: 'notDue',
       align: 'right',
-      width: 160,
+      width: 120,
+      render: (r) => (r.notDue ? `₹${r.notDue.toLocaleString('en-IN')}` : '₹0')
+    },
+    {
+      header: '1–30 Days',
+      field: 'days1To30',
+      align: 'right',
+      width: 120,
       cellStyle: (r) => ({
-        color: r.current > 0 ? '#10b981' : '#64748b',
-        fontWeight: r.current > 0 ? 600 : 400
+        color: r.days1To30 > 0 ? '#10b981' : '#64748b',
+        fontWeight: r.days1To30 > 0 ? 600 : 400
       }),
-      render: (r) => (r.current ? `₹${r.current.toLocaleString('en-IN')}` : '₹0')
+      render: (r) => (r.days1To30 ? `₹${r.days1To30.toLocaleString('en-IN')}` : '₹0')
     },
     {
       header: '31–60 Days',
       field: 'days31To60',
       align: 'right',
-      width: 150,
+      width: 120,
       cellStyle: (r) => ({
         color: r.days31To60 > 0 ? '#e5a93c' : '#64748b',
         fontWeight: r.days31To60 > 0 ? 600 : 400
@@ -158,7 +170,7 @@ export default function AgingReportsView({ defaultType = 'receivables' }) {
       header: '61–90 Days',
       field: 'days61To90',
       align: 'right',
-      width: 150,
+      width: 120,
       cellStyle: (r) => ({
         color: r.days61To90 > 0 ? '#ea580c' : '#64748b',
         fontWeight: r.days61To90 > 0 ? 600 : 400
@@ -166,21 +178,32 @@ export default function AgingReportsView({ defaultType = 'receivables' }) {
       render: (r) => (r.days61To90 ? `₹${r.days61To90.toLocaleString('en-IN')}` : '₹0')
     },
     {
-      header: '90+ Days (High Risk)',
-      field: 'days90Plus',
+      header: '91–180 Days',
+      field: 'days91To180',
       align: 'right',
-      width: 170,
+      width: 125,
       cellStyle: (r) => ({
-        color: r.days90Plus > 0 ? '#dc2626' : '#64748b',
-        fontWeight: r.days90Plus > 0 ? 700 : 400
+        color: r.days91To180 > 0 ? '#dc2626' : '#64748b',
+        fontWeight: r.days91To180 > 0 ? 700 : 400
       }),
-      render: (r) => (r.days90Plus ? `₹${r.days90Plus.toLocaleString('en-IN')}` : '₹0')
+      render: (r) => (r.days91To180 ? `₹${r.days91To180.toLocaleString('en-IN')}` : '₹0')
+    },
+    {
+      header: '180+ Days',
+      field: 'days180Plus',
+      align: 'right',
+      width: 125,
+      cellStyle: (r) => ({
+        color: r.days180Plus > 0 ? '#991b1b' : '#64748b',
+        fontWeight: r.days180Plus > 0 ? 700 : 400
+      }),
+      render: (r) => (r.days180Plus ? `₹${r.days180Plus.toLocaleString('en-IN')}` : '₹0')
     },
     {
       header: 'Total Outstanding (₹)',
       field: 'totalOutstanding',
       align: 'right',
-      width: 180,
+      width: 160,
       cellStyle: { fontWeight: 800, color: '#0f172a' },
       render: (r) => (r.totalOutstanding ? `₹${r.totalOutstanding.toLocaleString('en-IN')}` : '₹0')
     }

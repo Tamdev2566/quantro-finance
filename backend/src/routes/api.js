@@ -18,6 +18,7 @@ import auditService from '../services/auditService.js';
 import customerService from '../services/customerService.js';
 import vendorService from '../services/vendorService.js';
 import authService from '../services/authService.js';
+import reconciliationService from '../services/reconciliationService.js';
 import jsonStore from '../storage/jsonStore.js';
 
 const router = express.Router();
@@ -628,6 +629,20 @@ router.get('/export', asyncHandler(async (req, res) => {
 
 router.post('/import', asyncHandler(async (req, res) => {
   const result = settingsService.importData(req.body, req.headers['x-user'] || 'Finance Admin');
+  res.json({ success: true, data: result });
+}));
+
+router.get('/reconciliation/audit', asyncHandler(async (req, res) => {
+  const report = reconciliationService.generateAuditReport();
+  res.json({ success: true, data: report });
+}));
+
+router.post('/reconciliation/migrate', asyncHandler(async (req, res) => {
+  const dryRun = req.body?.dryRun !== undefined ? Boolean(req.body.dryRun) : true;
+  const result = await reconciliationService.migrateExistingData({
+    dryRun,
+    user: req.headers['x-user'] || 'Finance Admin'
+  });
   res.json({ success: true, data: result });
 }));
 

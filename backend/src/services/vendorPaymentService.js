@@ -80,27 +80,38 @@ class VendorPaymentService {
       throw new Error('Allocated sum cannot exceed total payment amount.');
     }
 
+    const journalLines = [];
+    if (allocatedSum.isGreaterThan(0)) {
+      journalLines.push({
+        accountCode: '2010',
+        debit: roundNumber(allocatedSum),
+        credit: 0,
+        description: `Payment against payables to ${vendor.name}`
+      });
+    }
+    if (unallocatedAmount > 0) {
+      journalLines.push({
+        accountCode: '1550',
+        debit: unallocatedAmount,
+        credit: 0,
+        description: `Supplier advance paid to ${vendor.name}`
+      });
+    }
+    journalLines.push({
+      accountCode: creditAccountCode,
+      debit: 0,
+      credit: totalAmount,
+      description: `Withdrawal/transfer for vendor ${vendor.name}`
+    });
+
         const journal = await accountingEngine.postJournal({
           transactionDate: paymentDate,
           postingDate: paymentDate,
           referenceNumber: paymentNumber,
-          transactionType: 'VENDOR_PAYMENT',
+          transactionType: unallocatedAmount > 0 && allocatedSum.isZero() ? 'SUPPLIER_ADVANCE' : 'VENDOR_PAYMENT',
           description: `Disbursement to vendor ${vendor.name} via ${paymentMethod} (${paymentNumber})`,
           sourceModule: 'Purchases & Payables',
-          lines: [
-            {
-              accountCode: '2010',
-              debit: totalAmount,
-              credit: 0,
-              description: `Payment against payables to ${vendor.name}`
-            },
-            {
-              accountCode: creditAccountCode,
-              debit: 0,
-              credit: totalAmount,
-              description: `Withdrawal/transfer for vendor ${vendor.name}`
-            }
-          ],
+          lines: journalLines,
           createdBy: user,
           status: 'Posted'
         });
