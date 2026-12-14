@@ -550,13 +550,13 @@ export default function Sidebar({ onItemClick, collapsed = false }) {
                     px: 1.5,
                     pl: 2,
                     borderRadius: '6px',
-                    color: '#94A3B8',
+                    color: '#CBD5E1',
                     '&:hover': { backgroundColor: '#1E293B', color: '#FFFFFF' }
                   }}
                 >
                   <ListItemText
                     primary={item.label}
-                    primaryTypographyProps={{ fontSize: '0.78rem', fontWeight: 500, noWrap: true }}
+                    primaryTypographyProps={{ fontSize: '0.78rem', fontWeight: 500, color: 'inherit', noWrap: true }}
                   />
                 </ListItemButton>
               ))}
