@@ -99,8 +99,8 @@ export default function MainLayout() {
           display: 'flex',
           flexDirection: 'column',
           minWidth: 0,
-          height: '100vh',
-          maxHeight: '100vh',
+          height: '100%',
+          maxHeight: '100%',
           overflow: 'hidden',
           px: { xs: 1, sm: 1.5, md: 2 }
         }}

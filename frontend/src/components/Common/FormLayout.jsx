@@ -83,8 +83,9 @@ export default function FormLayout({
       <Box
         sx={{
           flexShrink: 0,
-          mt: 2,
-          pt: 1.5,
+          mt: { xs: 1.25, sm: 2 },
+          pt: { xs: 1.25, sm: 1.5 },
+          pb: { xs: 0.5, sm: 0 },
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
