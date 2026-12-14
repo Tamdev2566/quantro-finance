@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { purchasesService } from '../../services/purchasesService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import VendorBillFormModal from './VendorBillFormModal';
 import ConfirmDialog from '../../components/Common/ConfirmDialog';
 import {
@@ -167,30 +168,20 @@ export default function VendorBillsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1.5, flexWrap: 'wrap', gap: 1.5, flexShrink: 0 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.2rem', sm: '1.35rem' } }}>
-            Vendor Bills (Accounts Payable)
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AddIcon />}
-          onClick={() => setOpenCreateModal(true)}
-          sx={{
-            bgcolor: '#e5a93c',
-            borderRadius: '4px',
-            fontWeight: 700,
-            fontSize: '0.82rem',
-            width: { xs: '100%', sm: 'auto' },
-            boxShadow: '0 4px 14px rgba(229, 169, 60, 0.3)',
-            '&:hover': { bgcolor: '#b88019' }
-          }}
-        >
-          New Vendor Bill
-        </Button>
-      </Box>
+      <PageHeader
+        title="Vendor Bills"
+        description="Record supplier invoices, classify expenses, and claim eligible Input Tax Credit."
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+            onClick={() => setOpenCreateModal(true)}
+            sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}
+          >
+            New Vendor Bill
+          </Button>
+        }
+      />
 
       <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5, flexWrap: 'wrap', flexShrink: 0 }}>
         <TextField

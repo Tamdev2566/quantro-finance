@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { salesService } from '../../services/salesService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import PaymentFormModal from './PaymentFormModal';
 import ConfirmDialog from '../../components/Common/ConfirmDialog';
 import {
@@ -137,29 +138,20 @@ export default function PaymentsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1.5, flexShrink: 0 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.2rem', sm: '1.35rem' } }}>
-            Customer Payments Received
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AddIcon />}
-          onClick={() => setOpenModal(true)}
-          sx={{
-            bgcolor: '#e5a93c',
-            borderRadius: '4px',
-            fontWeight: 700,
-            fontSize: '0.82rem',
-            boxShadow: '0 4px 14px rgba(229, 169, 60, 0.3)',
-            '&:hover': { bgcolor: '#b88019' }
-          }}
-        >
-          Receive Payment
-        </Button>
-      </Box>
+      <PageHeader
+        title="Customer Receipts"
+        description="Record customer payments, invoice allocations, and advance receipts."
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+            onClick={() => setOpenModal(true)}
+            sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}
+          >
+            Receive Payment
+          </Button>
+        }
+      />
 
       <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5, flexShrink: 0 }}>
         <TextField

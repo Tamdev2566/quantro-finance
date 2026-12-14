@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { expensesService } from '../../services/expensesService';
+import PageHeader from '../../components/Common/PageHeader';
 import {
   Box,
   Typography,
@@ -21,11 +22,10 @@ export default function ExpenseCategoriesView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, mb: 1.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-          Expense Categories & Ledger Mapping
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Expense Categories"
+        description="Default general ledger account mappings for operating expense categories."
+      />
 
       <Card sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>

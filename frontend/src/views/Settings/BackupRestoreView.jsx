@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { settingsService } from '../../services/settingsService';
 import { showNotification } from '../../store';
+import PageHeader from '../../components/Common/PageHeader';
 import ConfirmDialog from '../../components/Common/ConfirmDialog';
 import {
   Box,
@@ -105,25 +106,24 @@ export default function BackupRestoreView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', overflowY: 'auto', pr: 0.5 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            Storage Backup, Restore & Data Migration
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
-          <Button variant="outlined" startIcon={<ExportIcon />} onClick={handleExport}>
-            Export JSON Data
-          </Button>
-          <Button variant="outlined" component="label" startIcon={<ImportIcon />}>
-            Import Data
-            <input type="file" accept=".json" hidden onChange={handleImport} />
-          </Button>
-          <Button variant="contained" startIcon={<BackupIcon />} onClick={handleCreateBackup}>
-            Create Snapshot Now
-          </Button>
-        </Box>
-      </Box>
+      <PageHeader
+        title="Backup & Restore"
+        description="Create snapshot backups, export JSON data bundles, or restore prior state."
+        actions={
+          <>
+            <Button variant="outlined" startIcon={<ExportIcon sx={{ fontSize: 18 }} />} onClick={handleExport} sx={{ height: 38, borderColor: '#CBD5E1', color: '#334155', bgcolor: '#FFFFFF', borderRadius: '6px' }}>
+              Export JSON Data
+            </Button>
+            <Button variant="outlined" component="label" startIcon={<ImportIcon sx={{ fontSize: 18 }} />} sx={{ height: 38, borderColor: '#CBD5E1', color: '#334155', bgcolor: '#FFFFFF', borderRadius: '6px' }}>
+              Import Data
+              <input type="file" accept=".json" hidden onChange={handleImport} />
+            </Button>
+            <Button variant="contained" startIcon={<BackupIcon sx={{ fontSize: 18 }} />} onClick={handleCreateBackup} sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}>
+              Create Snapshot Now
+            </Button>
+          </>
+        }
+      />
 
       <Card sx={{ p: 3 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>

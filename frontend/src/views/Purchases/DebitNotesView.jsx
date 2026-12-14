@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { purchasesService } from '../../services/purchasesService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import FormLayout from '../../components/Common/FormLayout';
 import AsyncAutocomplete from '../../components/Common/AsyncAutocomplete';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -223,28 +224,20 @@ export default function DebitNotesView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1.5, flexWrap: 'wrap', gap: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Debit Notes (Vendor Liability Reductions)
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleOpenCreate}
-          sx={{
-            bgcolor: '#e5a93c',
-            borderRadius: '4px',
-            fontWeight: 700,
-            width: { xs: '100%', sm: 'auto' },
-            boxShadow: '0 4px 14px rgba(229, 169, 60, 0.3)',
-            '&:hover': { bgcolor: '#b88019' }
-          }}
-        >
-          Issue Debit Note
-        </Button>
-      </Box>
+      <PageHeader
+        title="Debit Notes"
+        description="Issue purchase returns and supplier payable adjustments with ITC reversal."
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+            onClick={handleOpenCreate}
+            sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}
+          >
+            Issue Debit Note
+          </Button>
+        }
+      />
 
       <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <DataTable

@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { accountingService } from '../../services/accountingService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import AccountFormModal from './AccountFormModal';
 import ConfirmDialog from '../../components/Common/ConfirmDialog';
 import {
@@ -177,30 +178,20 @@ export default function AccountsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1.5, flexWrap: 'wrap', gap: 1.5, flexShrink: 0 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.2rem', sm: '1.35rem' } }}>
-            Chart of Accounts
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AddIcon />}
-          onClick={() => { setAccountToEdit(null); setOpenModal(true); }}
-          sx={{
-            width: { xs: '100%', sm: 'auto' },
-            bgcolor: '#e5a93c',
-            borderRadius: '4px',
-            fontWeight: 700,
-            fontSize: '0.82rem',
-            boxShadow: '0 4px 14px rgba(229, 169, 60, 0.3)',
-            '&:hover': { bgcolor: '#b88019' }
-          }}
-        >
-          New Account
-        </Button>
-      </Box>
+      <PageHeader
+        title="Chart of Accounts"
+        description="Manage ledger accounts, asset/liability classifications, and account balances."
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+            onClick={() => { setAccountToEdit(null); setOpenModal(true); }}
+            sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}
+          >
+            New Account
+          </Button>
+        }
+      />
 
       <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5, flexWrap: 'wrap', flexShrink: 0 }}>
         <TextField

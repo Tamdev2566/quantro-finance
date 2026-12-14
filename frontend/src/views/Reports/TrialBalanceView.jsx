@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import BalancedIcon from '@mui/icons-material/CheckCircle';
 
+import PageHeader from '../../components/Common/PageHeader';
 import ReportActionsToolbar from '../../components/Common/ReportActionsToolbar';
 import { exportToExcel, exportToPdf } from '../../utils/reportExport';
 
@@ -157,35 +158,18 @@ export default function TrialBalanceView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1.5, mb: 1.5, flexShrink: 0 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.2rem', sm: '1.35rem' } }}>
-            Trial Balance Report
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1.2, alignItems: 'center', flexWrap: 'wrap' }}>
-          {totals.isBalanced && (
-            <Chip
-              icon={<BalancedIcon sx={{ color: '#10b981 !important', fontSize: 16 }} />}
-              label="Debit & Credit Balanced"
-              size="small"
-              sx={{
-                fontWeight: 700,
-                backgroundColor: '#f0fdf4',
-                color: '#16a34a',
-                borderRadius: '4px',
-                fontSize: '0.74rem',
-                height: 26
-              }}
-            />
-          )}
+      <PageHeader
+        title="Trial Balance"
+        description="Opening, period, and closing debit and credit balances across all ledger accounts."
+        status={rows.length > 0 ? (totals.isBalanced ? 'Reconciled' : 'Difference Found') : null}
+        actions={
           <ReportActionsToolbar
             onPrint={handlePrint}
             onExportPdf={handleExportPdf}
             onExportExcel={handleExportExcel}
           />
-        </Box>
-      </Box>
+        }
+      />
 
       <Card
         sx={{

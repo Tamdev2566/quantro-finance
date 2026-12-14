@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { budgetService } from '../../services/budgetService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import FormLayout from '../../components/Common/FormLayout';
 import AsyncAutocomplete from '../../components/Common/AsyncAutocomplete';
 import {
@@ -199,21 +200,20 @@ export default function BudgetsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5, mb: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Budget Management & Variance Analysis
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setOpenModal(true)}
-          sx={{ width: { xs: '100%', sm: 'auto' }, borderRadius: '4px', textTransform: 'none', px: 2.5 }}
-        >
-          New Budget
-        </Button>
-      </Box>
+      <PageHeader
+        title="Department Budgets"
+        description="Configure department targets and track budget versus actual variance."
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+            onClick={() => setOpenModal(true)}
+            sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}
+          >
+            New Budget
+          </Button>
+        }
+      />
 
       <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <DataTable

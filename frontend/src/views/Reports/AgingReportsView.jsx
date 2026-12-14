@@ -14,6 +14,7 @@ import {
 import Receipt from '@mui/icons-material/Receipt';
 import ShoppingCart from '@mui/icons-material/ShoppingCart';
 
+import PageHeader from '../../components/Common/PageHeader';
 import ReportActionsToolbar from '../../components/Common/ReportActionsToolbar';
 import { exportToExcel, exportToPdf } from '../../utils/reportExport';
 
@@ -211,19 +212,17 @@ export default function AgingReportsView({ defaultType = 'receivables' }) {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1.5, mb: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Aging Analysis (Accounts Receivable & Payable)
-          </Typography>
-        </Box>
-
-        <ReportActionsToolbar
-          onPrint={handlePrint}
-          onExportPdf={handleExportPdf}
-          onExportExcel={handleExportExcel}
-        />
-      </Box>
+      <PageHeader
+        title={isReceivables ? 'Customer Receivables Aging' : 'Vendor Payables Aging'}
+        description="Overdue exposure broken down by due-date aging buckets."
+        actions={
+          <ReportActionsToolbar
+            onPrint={handlePrint}
+            onExportPdf={handleExportPdf}
+            onExportExcel={handleExportExcel}
+          />
+        }
+      />
 
       <Tabs
         value={tab}

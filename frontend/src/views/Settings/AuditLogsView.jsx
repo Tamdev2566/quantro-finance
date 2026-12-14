@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { settingsService } from '../../services/settingsService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import {
   Box,
   Typography,
@@ -89,11 +90,10 @@ export default function AuditLogsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, mb: 1.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-          Immutable Financial Audit Trail
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Audit Logs"
+        description="Immutable chronological record of financial postings, approvals, and configuration changes."
+      />
 
       <Box sx={{ flexShrink: 0, mb: 1.5 }}>
         <TextField

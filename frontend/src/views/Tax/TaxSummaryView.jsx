@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { reportsService } from '../../services/reportsService';
 import { showNotification } from '../../store';
 import StatCard from '../../components/Common/StatCard';
+import PageHeader from '../../components/Common/PageHeader';
 import DataTable from '../../components/Common/DataTable';
 import {
   Box,
@@ -115,11 +116,10 @@ export default function TaxSummaryView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, mb: 1.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-          GST Tax Summary & Filings Overview
-        </Typography>
-      </Box>
+      <PageHeader
+        title="GST Tax Summary"
+        description="Input Tax Credit (ITC), Output GST collected, and net statutory GST liability."
+      />
 
       <Grid container spacing={1.5} sx={{ flexShrink: 0, mb: 1.5 }}>
         <Grid item xs={12} sm={4}>

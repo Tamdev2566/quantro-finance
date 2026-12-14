@@ -13,6 +13,7 @@ import {
   MenuItem
 } from '@mui/material';
 
+import PageHeader from '../../components/Common/PageHeader';
 import ReportActionsToolbar from '../../components/Common/ReportActionsToolbar';
 import { exportToExcel, exportToPdf } from '../../utils/reportExport';
 
@@ -179,19 +180,17 @@ export default function GeneralLedgerView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1.5, mb: 1.5, flexShrink: 0 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.2rem', sm: '1.35rem' } }}>
-            General Ledger & Account Statements
-          </Typography>
-        </Box>
-
-        <ReportActionsToolbar
-          onPrint={handlePrint}
-          onExportPdf={handleExportPdf}
-          onExportExcel={handleExportExcel}
-        />
-      </Box>
+      <PageHeader
+        title="General Ledger"
+        description="Account-wise transaction history with opening, running, and closing balances."
+        actions={
+          <ReportActionsToolbar
+            onPrint={handlePrint}
+            onExportPdf={handleExportPdf}
+            onExportExcel={handleExportExcel}
+          />
+        }
+      />
 
       <Card
         sx={{

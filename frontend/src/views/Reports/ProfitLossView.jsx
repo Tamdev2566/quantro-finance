@@ -23,6 +23,7 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
+import PageHeader from '../../components/Common/PageHeader';
 import ReportActionsToolbar from '../../components/Common/ReportActionsToolbar';
 import { exportToExcel, exportToPdf } from '../../utils/reportExport';
 
@@ -188,20 +189,17 @@ export default function ProfitLossView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      {/* Top Header & Export Toolbar */}
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1.5, mb: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Statement of Profit & Loss
-          </Typography>
-        </Box>
-
-        <ReportActionsToolbar
-          onPrint={handlePrint}
-          onExportPdf={handleExportPdf}
-          onExportExcel={handleExportExcel}
-        />
-      </Box>
+      <PageHeader
+        title="Statement of Profit & Loss"
+        description="Financial performance, revenue, cost of goods sold, and operating expenses for the selected period."
+        actions={
+          <ReportActionsToolbar
+            onPrint={handlePrint}
+            onExportPdf={handleExportPdf}
+            onExportExcel={handleExportExcel}
+          />
+        }
+      />
 
       {/* KPI Cards Grid */}
       <Grid container spacing={1.5} sx={{ flexShrink: 0, mb: 1.5 }}>

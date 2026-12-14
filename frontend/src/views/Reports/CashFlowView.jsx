@@ -14,6 +14,7 @@ import {
   Chip
 } from '@mui/material';
 
+import PageHeader from '../../components/Common/PageHeader';
 import ReportActionsToolbar from '../../components/Common/ReportActionsToolbar';
 import { exportToExcel, exportToPdf } from '../../utils/reportExport';
 
@@ -119,19 +120,17 @@ export default function CashFlowView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1.5, mb: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Statement of Cash Flows
-          </Typography>
-        </Box>
-
-        <ReportActionsToolbar
-          onPrint={handlePrint}
-          onExportPdf={handleExportPdf}
-          onExportExcel={handleExportExcel}
-        />
-      </Box>
+      <PageHeader
+        title="Statement of Cash Flows"
+        description="Operating, investing, and financing cash movements with closing cash & bank balances."
+        actions={
+          <ReportActionsToolbar
+            onPrint={handlePrint}
+            onExportPdf={handleExportPdf}
+            onExportExcel={handleExportExcel}
+          />
+        }
+      />
 
       <Card className="printable-report" sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', p: { xs: 1.5, sm: 2.5 }, border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
         <Box sx={{ flexShrink: 0, textAlign: 'center', mb: 1.5, pb: 1, borderBottom: '1px solid #e2e8f0' }}>

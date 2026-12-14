@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import BalancedIcon from '@mui/icons-material/CheckCircle';
 
+import PageHeader from '../../components/Common/PageHeader';
 import ReportActionsToolbar from '../../components/Common/ReportActionsToolbar';
 import { exportToExcel, exportToPdf } from '../../utils/reportExport';
 
@@ -139,28 +140,18 @@ export default function BalanceSheetView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1.5, mb: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Balance Sheet (Financial Position)
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
-          {data?.isBalanced && (
-            <Chip
-              icon={<BalancedIcon />}
-              label="Balanced: Assets = Liabilities + Equity"
-              color="success"
-              sx={{ fontWeight: 600, fontSize: '0.78rem', height: 26 }}
-            />
-          )}
+      <PageHeader
+        title="Balance Sheet"
+        description="Statement of financial position showing Assets, Liabilities, and Equity."
+        status={data ? (data.isBalanced ? 'Reconciled' : 'Difference Found') : null}
+        actions={
           <ReportActionsToolbar
             onPrint={handlePrint}
             onExportPdf={handleExportPdf}
             onExportExcel={handleExportExcel}
           />
-        </Box>
-      </Box>
+        }
+      />
 
       <Card className="printable-report" sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', p: { xs: 1.5, sm: 2.5 }, border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
         <Box sx={{ flexShrink: 0, textAlign: 'center', mb: 1.5, pb: 1, borderBottom: '1px solid #e2e8f0' }}>

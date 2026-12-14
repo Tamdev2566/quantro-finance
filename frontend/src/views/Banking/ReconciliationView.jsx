@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { bankingService } from '../../services/bankingService';
 import { showNotification } from '../../store';
+import PageHeader from '../../components/Common/PageHeader';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import {
@@ -117,11 +118,11 @@ export default function ReconciliationView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, mb: 1.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-          Bank Statement Reconciliation
-        </Typography>
-      </Box>
+      <PageHeader
+        title="Bank Statement Reconciliation"
+        description="Match bank statement entries against book transactions and verify closing balances."
+        status={reconStatus}
+      />
 
       <Card sx={{ flexShrink: 0, p: 1.8, mb: 1.5 }}>
         <Grid container spacing={2}>

@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { clearNotification, setCompany } from '../store';
 import { authService } from '../services/authService';
 import { settingsService } from '../services/settingsService';
 import { Box, Snackbar, Alert, Drawer, Slide } from '@mui/material';
 import Sidebar from '../components/Layout/Sidebar';
 import Header from '../components/Layout/Header';
-import BreadcrumbsNav from '../components/Common/BreadcrumbsNav';
 
 function SlideTransitionDown(props) {
   return <Slide {...props} direction="down" />;
@@ -15,7 +14,6 @@ function SlideTransitionDown(props) {
 
 export default function MainLayout() {
   const dispatch = useDispatch();
-  const location = useLocation();
   const notification = useSelector((state) => state.ui?.notification ?? state.finance?.notification);
   const user = useSelector((state) => state.auth?.user ?? state.finance?.user);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -125,13 +123,13 @@ export default function MainLayout() {
               mb: { xs: 1, md: 1.5 },
               backgroundColor: '#F8FAFC',
               borderRadius: { xs: '8px', sm: '12px' },
-              p: { xs: 1.5, sm: 2, md: 2.5 },
+              px: { xs: 1.5, sm: 2, md: 3 },
+              py: { xs: 1.5, sm: 2, md: 2.5 },
               boxShadow: 'none',
               border: '1px solid #E2E8F0',
               overflow: 'hidden'
             }}
           >
-            {location.pathname !== '/dashboard' && location.pathname !== '/' && <BreadcrumbsNav />}
             <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <Outlet />
             </Box>

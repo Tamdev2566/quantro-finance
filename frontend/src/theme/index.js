@@ -176,21 +176,89 @@ export function createAppTheme(mode = 'light') {
           }
         }
       },
+      MuiTextField: {
+        defaultProps: {
+          size: 'small',
+          variant: 'outlined'
+        }
+      },
+      MuiInputBase: {
+        styleOverrides: {
+          root: {
+            borderRadius: '0px',
+            fontSize: '0.875rem'
+          }
+        }
+      },
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: '0px',
             backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-            '& fieldset': {
-              borderColor: isDark ? '#334155' : QUANTRO_TOKENS.borderColor
+            minHeight: 38,
+            fontSize: '0.875rem',
+            '&.MuiInputBase-sizeSmall': {
+              minHeight: 36
             },
-            '&:hover fieldset': {
-              borderColor: isDark ? '#475569' : '#CBD5E1'
+            '&.MuiInputBase-multiline': {
+              minHeight: 'auto',
+              padding: '8px 12px'
             },
-            '&.Mui-focused fieldset': {
+            '& .MuiOutlinedInput-input': {
+              padding: '7px 12px'
+            },
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderRadius: '0px',
+              borderColor: isDark ? '#334155' : '#CBD5E1'
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              borderColor: isDark ? '#475569' : '#94A3B8'
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
               borderColor: QUANTRO_TOKENS.primaryBlue,
               borderWidth: '1.5px'
+            },
+            '&.Mui-error .MuiOutlinedInput-notchedOutline': {
+              borderColor: QUANTRO_TOKENS.danger
+            },
+            '&.Mui-disabled': {
+              backgroundColor: isDark ? '#1E293B' : '#F1F5F9'
             }
+          }
+        }
+      },
+      MuiSelect: {
+        styleOverrides: {
+          select: {
+            borderRadius: '0px'
+          }
+        }
+      },
+      MuiAutocomplete: {
+        styleOverrides: {
+          paper: {
+            borderRadius: '0px',
+            border: `1px solid ${isDark ? '#334155' : '#CBD5E1'}`,
+            boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)'
+          },
+          option: {
+            fontSize: '0.85rem'
+          }
+        }
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: {
+            borderRadius: '0px',
+            border: `1px solid ${isDark ? '#334155' : '#CBD5E1'}`
+          }
+        }
+      },
+      MuiInputLabel: {
+        styleOverrides: {
+          root: {
+            fontSize: '0.84rem',
+            color: isDark ? '#94A3B8' : '#475569'
           }
         }
       },

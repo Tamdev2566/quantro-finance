@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { purchasesService } from '../../services/purchasesService';
 import { showNotification } from '../../store';
 import DataTable from '../../components/Common/DataTable';
+import PageHeader from '../../components/Common/PageHeader';
 import FormLayout from '../../components/Common/FormLayout';
 import AsyncAutocomplete from '../../components/Common/AsyncAutocomplete';
 import ConfirmDialog from '../../components/Common/ConfirmDialog';
@@ -325,30 +326,20 @@ export default function VendorPaymentsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1.5, flexWrap: 'wrap', gap: 1.5, flexShrink: 0 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', fontSize: { xs: '1.2rem', sm: '1.35rem' } }}>
-            Vendor Payments & Disbursements
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AddIcon />}
-          onClick={handleOpenCreate}
-          sx={{
-            bgcolor: '#e5a93c',
-            borderRadius: '4px',
-            fontWeight: 700,
-            fontSize: '0.82rem',
-            width: { xs: '100%', sm: 'auto' },
-            boxShadow: '0 4px 14px rgba(229, 169, 60, 0.3)',
-            '&:hover': { bgcolor: '#b88019' }
-          }}
-        >
-          Pay Vendor
-        </Button>
-      </Box>
+      <PageHeader
+        title="Vendor Payments"
+        description="Disburse payments against vendor bills or record supplier advances."
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+            onClick={handleOpenCreate}
+            sx={{ height: 38, bgcolor: '#2563EB', color: '#FFFFFF', borderRadius: '6px', '&:hover': { bgcolor: '#1D4ED8' } }}
+          >
+            Pay Vendor
+          </Button>
+        }
+      />
 
       <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         <DataTable

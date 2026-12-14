@@ -1,33 +1,34 @@
 import React from 'react';
 import { Box, Button, Typography } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import PageHeader from './PageHeader';
 
 /**
  * Reusable FormLayout component for all Create / Edit screens.
- *
- * Layout Structure:
- * - Header (pinned top, flexShrink: 0): Back navigation + Screen Title + optional headerRight
- * - Container (flex: 1, minHeight: 0, overflowY: 'auto'): White box container holding form fields.
- *   Scrolling is strictly confined inside this box container, with no visible scrollbar.
- * - Footer (pinned bottom, flexShrink: 0): Cancel + Save action buttons + optional footerLeft
+ * Uses unified PageHeader (Breadcrumbs -> Left-aligned Title -> Optional Description)
+ * and a content-sized form card with a clean bottom-right action footer.
  */
 export default function FormLayout({
   title,
-  backLabel = 'Back',
+  description = '',
+  appendBreadcrumb = 'New',
+  breadcrumbs = null,
   onBack,
   headerRight,
+  helpText = '',
   children,
-  onSubmit, // Optional form onSubmit handler (e.g. handleSubmit(onSubmit))
-  onCancel, // Optional cancel click handler (defaults to onBack)
+  onSubmit,
+  onCancel,
   cancelLabel = 'Cancel',
-  onSave, // Optional save click handler (if not using onSubmit)
+  onSave,
   saveLabel = 'Save',
   savingLabel = 'Saving...',
   loading = false,
   saveDisabled = false,
+  validationHint = '',
   footerLeft,
   footerRight,
   maxWidth = 1400,
+  compact = false,
   noCardPadding = false,
   containerSx = {}
 }) {
@@ -37,105 +38,68 @@ export default function FormLayout({
     <Box
       sx={{
         width: '100%',
-        maxWidth,
-        mx: 'auto',
-        height: '100%',
+        maxWidth: compact ? 860 : maxWidth,
+        mx: compact ? 0 : 'auto',
+        height: compact ? 'auto' : '100%',
+        maxHeight: '100%',
         display: 'flex',
         flexDirection: 'column',
         minHeight: 0,
         overflow: 'hidden'
       }}
     >
-      {/* 1. HEADER: Screen Name + Back Navigation */}
-      <Box sx={{ flexShrink: 0, mb: 1.5 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1.5,
-            flexWrap: 'wrap'
-          }}
-        >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: 'auto' }}>
-          {onBack && (
-            <Button
-              startIcon={<ArrowBackIcon sx={{ fontSize: 18 }} />}
-              onClick={onBack}
-              size="small"
-              sx={{
-                color: '#475569',
-                fontWeight: 700,
-                textTransform: 'none',
-                borderRadius: '6px',
-                px: 1.5,
-                py: 0.6,
-                bgcolor: '#f1f5f9',
-                border: '1px solid #e2e8f0',
-                fontSize: '0.82rem',
-                '&:hover': { bgcolor: '#e2e8f0', color: '#0f172a' }
-              }}
-            >
-              {backLabel}
-            </Button>
-          )}
-          <Typography
-            variant="h5"
-            sx={{
-              fontWeight: 800,
-              color: '#0f172a',
-              fontSize: { xs: '1.2rem', sm: '1.35rem' },
-              letterSpacing: '-0.02em'
-            }}
-          >
-            {title}
-          </Typography>
-        </Box>
-        {headerRight && <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>{headerRight}</Box>}
-        </Box>
-      </Box>
+      <PageHeader
+        title={title}
+        description={description}
+        breadcrumbs={breadcrumbs}
+        appendBreadcrumb={appendBreadcrumb}
+        onBreadcrumbParentClick={handleCancel}
+        helpText={helpText}
+        actions={headerRight}
+        mb={{ xs: 2, md: 2.25 }}
+      />
 
-      {/* 2. CONTAINER: White Box holding form fields with internal scroll & hidden scrollbar */}
+      {/* Form Content Card */}
       <Box
         sx={{
-          flex: 1,
+          flex: compact ? '0 1 auto' : 1,
           minHeight: 0,
           overflowY: 'auto',
-          backgroundColor: '#ffffff',
-          border: '1px solid #e2e8f0',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid #E2E8F0',
           borderRadius: '8px',
-          p: noCardPadding ? 0 : { xs: 2.5, sm: 3.5 },
-          boxShadow: 'none',
-          // Hidden scrollbar styling across all modern browsers
-          scrollbarWidth: 'none', // Firefox
-          msOverflowStyle: 'none', // IE and Edge
-          '&::-webkit-scrollbar': {
-            display: 'none',
-            width: 0,
-            height: 0
-          },
+          p: noCardPadding ? 0 : { xs: 2, sm: 3 },
+          boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          '&::-webkit-scrollbar': { display: 'none', width: 0, height: 0 },
           ...containerSx
         }}
       >
         {children}
       </Box>
 
-      {/* 3. FOOTER: Cancel and Save Action Buttons */}
+      {/* Sticky Action Footer */}
       <Box
         sx={{
           flexShrink: 0,
-          mt: { xs: 1, sm: 1.5 },
-          pt: { xs: 1, sm: 1.5 },
+          mt: 2,
+          pt: 1.5,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          borderTop: '1px solid #f1f5f9',
+          borderTop: '1px solid #E2E8F0',
           gap: { xs: 1, sm: 2 }
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {footerLeft}
+          {saveDisabled && validationHint && (
+            <Typography variant="caption" sx={{ color: '#B45309', fontWeight: 500 }}>
+              {validationHint}
+            </Typography>
+          )}
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: 'auto' }}>
@@ -146,18 +110,19 @@ export default function FormLayout({
               {handleCancel && (
                 <Button
                   onClick={handleCancel}
-                  color="inherit"
                   disabled={loading}
+                  variant="outlined"
                   sx={{
+                    height: 38,
                     borderRadius: '6px',
                     px: { xs: 2, sm: 3 },
                     fontWeight: 600,
-                    color: '#64748b',
-                    border: '1px solid #cbd5e1',
-                    bgcolor: '#ffffff',
+                    color: '#334155',
+                    borderColor: '#CBD5E1',
+                    bgcolor: '#FFFFFF',
                     textTransform: 'none',
                     fontSize: '0.875rem',
-                    '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8', color: '#0f172a' }
+                    '&:hover': { bgcolor: '#F8FAFC', borderColor: '#94A3B8' }
                   }}
                 >
                   {cancelLabel}
@@ -169,12 +134,12 @@ export default function FormLayout({
                 variant="contained"
                 disabled={loading || saveDisabled}
                 sx={{
+                  height: 38,
                   bgcolor: '#2563EB',
                   color: '#FFFFFF',
                   fontWeight: 600,
-                  borderRadius: '8px',
+                  borderRadius: '6px',
                   px: { xs: 2.5, sm: 3.5 },
-                  py: 0.8,
                   textTransform: 'none',
                   fontSize: '0.875rem',
                   boxShadow: 'none',
@@ -196,7 +161,15 @@ export default function FormLayout({
         component="form"
         onSubmit={onSubmit}
         noValidate
-        sx={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
+        sx={{
+          height: compact ? 'auto' : '100%',
+          maxHeight: '100%',
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: 0,
+          overflow: 'hidden'
+        }}
       >
         {content}
       </Box>

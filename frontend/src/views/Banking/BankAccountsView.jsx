@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { bankingService } from '../../services/bankingService';
 import { showNotification } from '../../store';
 import FormLayout from '../../components/Common/FormLayout';
+import PageHeader from '../../components/Common/PageHeader';
+import FormField from '../../components/Common/FormField';
 import AsyncAutocomplete from '../../components/Common/AsyncAutocomplete';
 import {
   Box,
@@ -19,7 +21,8 @@ import {
   TableBody,
   TableRow,
   TableCell,
-  CircularProgress
+  CircularProgress,
+  InputAdornment
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import TransferIcon from '@mui/icons-material/CompareArrows';
@@ -127,66 +130,86 @@ export default function BankAccountsView() {
     return (
       <FormLayout
         title="Internal Fund Transfer"
-        backLabel="Back to Bank Accounts"
-        onBack={() => setOpenTransferModal(false)}
+        description="Transfer funds between your bank and cash accounts with an automatic balanced journal entry."
+        appendBreadcrumb="Fund Transfer"
+        helpText="Select distinct source and destination accounts. Transfers automatically post a double-entry journal and update both bank balances."
+        compact
         onCancel={() => setOpenTransferModal(false)}
         onSave={handleTransfer}
         saveLabel="Execute Transfer"
         savingLabel="Processing..."
         saveDisabled={!transferAmount || parseFloat(transferAmount) <= 0 || fromCode === toCode}
+        validationHint={
+          fromCode === toCode
+            ? 'Source and destination accounts must be different.'
+            : !transferAmount || parseFloat(transferAmount) <= 0
+              ? 'Enter a transfer amount greater than ₹0.00.'
+              : ''
+        }
       >
+        <Typography variant="caption" sx={{ fontWeight: 700, color: '#475569', letterSpacing: '0.06em', display: 'block', mb: 2 }}>
+          TRANSFER DETAILS
+        </Typography>
         <Grid container spacing={2.5}>
           <Grid item xs={12} sm={6}>
-            <AsyncAutocomplete
-              type="accounts"
-              label="Transfer From Account"
-              placeholder="Type code or account name..."
-              value={fromCode}
-              onChange={(val) => setFromCode(val)}
-              extraOptions={[{ id: '1010', label: '1010 - Petty Cash' }]}
-            />
+            <FormField label="Transfer From Account" required>
+              <AsyncAutocomplete
+                type="accounts"
+                placeholder="Type code or account name..."
+                value={fromCode}
+                onChange={(val) => setFromCode(val)}
+                extraOptions={[{ id: '1010', label: '1010 - Petty Cash' }]}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <AsyncAutocomplete
-              type="accounts"
-              label="Transfer To Account"
-              placeholder="Type code or account name..."
-              value={toCode}
-              onChange={(val) => setToCode(val)}
-              extraOptions={[{ id: '1010', label: '1010 - Petty Cash' }]}
-            />
+            <FormField label="Transfer To Account" required>
+              <AsyncAutocomplete
+                type="accounts"
+                placeholder="Type code or account name..."
+                value={toCode}
+                onChange={(val) => setToCode(val)}
+                extraOptions={[{ id: '1010', label: '1010 - Petty Cash' }]}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              type="number"
-              label="Amount (₹)"
-              placeholder="0.00"
-              value={transferAmount}
-              onChange={(e) => setTransferAmount(e.target.value)}
-              inputProps={{ min: 0.01, step: 0.01 }}
-            />
+            <FormField label="Amount" required>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                placeholder="0.00"
+                value={transferAmount}
+                onChange={(e) => setTransferAmount(e.target.value)}
+                inputProps={{ min: 0.01, step: 0.01 }}
+                InputProps={{
+                  startAdornment: <InputAdornment position="start">₹</InputAdornment>
+                }}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Reference / Check #"
-              placeholder="e.g. FT-2026-001"
-              value={transferRef}
-              onChange={(e) => setTransferRef(e.target.value)}
-            />
+            <FormField label="Reference / Cheque #">
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="e.g. FT-2026-001"
+                value={transferRef}
+                onChange={(e) => setTransferRef(e.target.value)}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Description"
-              placeholder="e.g. Cash replenishment for office"
-              value={transferDesc}
-              onChange={(e) => setTransferDesc(e.target.value)}
-            />
+            <FormField label="Description">
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="e.g. Cash replenishment for office"
+                value={transferDesc}
+                onChange={(e) => setTransferDesc(e.target.value)}
+              />
+            </FormField>
           </Grid>
         </Grid>
       </FormLayout>
@@ -194,68 +217,84 @@ export default function BankAccountsView() {
   }
 
   if (openNewAccountModal) {
+    const missingFields = !newAccData.accountName || !newAccData.bankName || !newAccData.accountNumber;
     return (
       <FormLayout
         title="Add Bank Account"
-        backLabel="Back to Bank Accounts"
-        onBack={() => setOpenNewAccountModal(false)}
+        description="Create a bank account to manage financial transactions."
+        appendBreadcrumb="New"
+        helpText="Creating a bank account automatically links a canonical Bank ledger in your Chart of Accounts and records any opening balance through a balanced opening journal entry."
+        compact
         onCancel={() => setOpenNewAccountModal(false)}
         onSave={handleCreateAccount}
         saveLabel="Save Bank Account"
         savingLabel="Saving..."
-        saveDisabled={!newAccData.accountName || !newAccData.bankName || !newAccData.accountNumber}
+        saveDisabled={missingFields}
+        validationHint={missingFields ? 'Enter Account Title, Bank Name, and Account Number to save.' : ''}
       >
+        <Typography variant="caption" sx={{ fontWeight: 700, color: '#475569', letterSpacing: '0.06em', display: 'block', mb: 2 }}>
+          BANK ACCOUNT DETAILS
+        </Typography>
         <Grid container spacing={2.5}>
           <Grid item xs={12}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Account Title (e.g. Operating Current A/c)"
-              placeholder="e.g. HDFC Operating Current Account"
-              value={newAccData.accountName}
-              onChange={(e) => setNewAccData({ ...newAccData, accountName: e.target.value })}
-            />
+            <FormField label="Account Title" required>
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Enter account title (e.g. HDFC Operating Current A/c)"
+                value={newAccData.accountName}
+                onChange={(e) => setNewAccData({ ...newAccData, accountName: e.target.value })}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Bank Name (e.g. Axis Bank)"
-              placeholder="e.g. HDFC Bank"
-              value={newAccData.bankName}
-              onChange={(e) => setNewAccData({ ...newAccData, bankName: e.target.value })}
-            />
+            <FormField label="Bank Name" required>
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Enter bank name (e.g. HDFC Bank)"
+                value={newAccData.bankName}
+                onChange={(e) => setNewAccData({ ...newAccData, bankName: e.target.value })}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Account Number"
-              placeholder="e.g. 50200012345678"
-              value={newAccData.accountNumber}
-              onChange={(e) => setNewAccData({ ...newAccData, accountNumber: e.target.value })}
-            />
+            <FormField label="Account Number" required>
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Enter account number"
+                value={newAccData.accountNumber}
+                onChange={(e) => setNewAccData({ ...newAccData, accountNumber: e.target.value })}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              label="IFSC Code"
-              placeholder="e.g. HDFC0001234"
-              value={newAccData.ifsc}
-              onChange={(e) => setNewAccData({ ...newAccData, ifsc: e.target.value })}
-            />
+            <FormField label="IFSC Code">
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Enter IFSC code (e.g. HDFC0001234)"
+                value={newAccData.ifsc}
+                onChange={(e) => setNewAccData({ ...newAccData, ifsc: e.target.value.toUpperCase() })}
+              />
+            </FormField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              size="small"
-              type="number"
-              label="Opening Balance (₹)"
-              placeholder="0.00"
-              value={newAccData.openingBalance}
-              onChange={(e) => setNewAccData({ ...newAccData, openingBalance: parseFloat(e.target.value || 0) })}
-            />
+            <FormField label="Opening Balance">
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                placeholder="0.00"
+                value={newAccData.openingBalance}
+                onChange={(e) => setNewAccData({ ...newAccData, openingBalance: parseFloat(e.target.value || 0) })}
+                inputProps={{ min: 0, step: 0.01 }}
+                InputProps={{
+                  startAdornment: <InputAdornment position="start">₹</InputAdornment>
+                }}
+              />
+            </FormField>
           </Grid>
         </Grid>
       </FormLayout>
@@ -264,31 +303,43 @@ export default function BankAccountsView() {
 
   return (
     <Box sx={{ width: '100%', maxWidth: 1400, mx: 'auto', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Box sx={{ flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 1.5, flexWrap: 'wrap', gap: 1.5 }}>
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', sm: '1.45rem' } }}>
-            Bank & Cash Management
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1.2, flexWrap: 'wrap', width: { xs: '100%', sm: 'auto' } }}>
-          <Button
-            variant="outlined"
-            startIcon={<TransferIcon />}
-            onClick={() => setOpenTransferModal(true)}
-            sx={{ flex: { xs: 1, sm: 'none' }, borderRadius: '4px', textTransform: 'none' }}
-          >
-            Fund Transfer
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenNewAccountModal(true)}
-            sx={{ flex: { xs: 1, sm: 'none' }, borderRadius: '4px', textTransform: 'none', bgcolor: '#e5a93c', color: '#000', fontWeight: 700, '&:hover': { bgcolor: '#d49b28' } }}
-          >
-            Add Bank Account
-          </Button>
-        </Box>
-      </Box>
+      <PageHeader
+        title="Bank Accounts"
+        description="Manage your bank accounts, balances and transactions."
+        count={bankAccounts.length}
+        actions={
+          <>
+            <Button
+              variant="outlined"
+              startIcon={<TransferIcon sx={{ fontSize: 18 }} />}
+              onClick={() => setOpenTransferModal(true)}
+              sx={{
+                height: 38,
+                bgcolor: '#FFFFFF',
+                borderColor: '#CBD5E1',
+                color: '#334155',
+                borderRadius: '6px'
+              }}
+            >
+              Transfer
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon sx={{ fontSize: 18 }} />}
+              onClick={() => setOpenNewAccountModal(true)}
+              sx={{
+                height: 38,
+                bgcolor: '#2563EB',
+                color: '#FFFFFF',
+                borderRadius: '6px',
+                '&:hover': { bgcolor: '#1D4ED8' }
+              }}
+            >
+              Add Bank Account
+            </Button>
+          </>
+        }
+      />
 
       <Grid container spacing={1.5} sx={{ flexShrink: 0, mb: 1.5 }}>
         {bankAccounts.map((b) => (
