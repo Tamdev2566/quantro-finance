@@ -113,23 +113,7 @@ export default function PageHeader({
         )}
       </Box>
 
-      {/* ROW 3: Optional Description */}
-      {description && (
-        <Typography
-          variant="body2"
-          sx={{
-            mt: 0.5,
-            fontSize: '13.5px',
-            fontWeight: 400,
-            color: '#64748B',
-            textAlign: 'left'
-          }}
-        >
-          {description}
-        </Typography>
-      )}
-
-      {showDivider && <Divider sx={{ mt: 1.75, borderColor: '#E2E8F0' }} />}
+      {showDivider && <Divider sx={{ mt: 1.5, borderColor: '#E2E8F0' }} />}
     </Box>
   );
 }
